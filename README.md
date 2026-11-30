@@ -1,6 +1,6 @@
 # watchAndChill
 
-Tracker de séries et d'animes. Front : Vite + React + TypeScript. **Aucune clé API nécessaire.**
+Tracker de séries et d'animes. Front : Vite + React + TypeScript, Supabase (auth par lien magique + base).
 
 - Séries : [TVmaze](https://www.tvmaze.com/api) (REST, gratuit, sans clé)
 - Animes : [AniList](https://anilist.gitbook.io/anilist-apiv2-docs) (GraphQL, gratuit, sans clé)

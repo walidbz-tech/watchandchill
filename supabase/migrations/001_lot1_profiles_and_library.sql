@@ -1,0 +1,4 @@
+-- Appliquée sur le projet Supabase "watchandchill" (lot 1) : profils + bibliothèque, avec RLS.
+-- Voir l'historique des migrations du projet pour la version exacte exécutée.
+-- Tables : public.profiles (1 par compte, créé par trigger), public.library (statuts par utilisateur).
+-- Toutes les lignes sont lisibles/modifiables uniquement par leur propriétaire (auth.uid()).

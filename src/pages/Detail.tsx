@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Detail as DetailData, animeDetail, tvDetail } from "../api";
+import StatusPicker from "../components/StatusPicker";
 
 export default function Detail() {
   const { kind, id } = useParams();
@@ -15,7 +16,7 @@ export default function Detail() {
   }, [kind, id]);
 
   if (error) return <p className="error">{error}</p>;
-  if (!data) return <p>Chargement…</p>;
+  if (!data) return <p>Loading…</p>;
 
   // Regroupe les épisodes par saison (séries uniquement)
   const bySeason = new Map<number, DetailData["episodes"]>();
@@ -31,15 +32,16 @@ export default function Detail() {
         <p className="meta">
           {data.rating ? `★ ${data.rating.toFixed(1)} · ` : ""}
           {data.status}
-          {data.episodeCount ? ` · ${data.episodeCount} épisodes` : ""}
+          {data.episodeCount ? ` · ${data.episodeCount} episodes` : ""}
         </p>
         <p>{data.genres.join(" · ")}</p>
-        <p>{data.synopsis || "Pas de synopsis disponible."}</p>
+        <StatusPicker item={{ kind: data.kind, id: data.id, title: data.title, year: data.year, poster: data.poster }} />
+        <p>{data.synopsis || "No synopsis available."}</p>
 
         {[...bySeason.entries()].map(([season, eps]) => (
           <details key={season}>
             <summary>
-              Saison {season} ({eps.length} épisodes)
+              Season {season} ({eps.length} episodes)
             </summary>
             <ul>
               {eps.map((e) => (
@@ -50,7 +52,7 @@ export default function Detail() {
             </ul>
           </details>
         ))}
-        {/* Étape suivante : statut (à voir / en cours / terminé) + épisodes vus, via Supabase */}
+        {/* Next: watched episodes (lot 2) */}
       </div>
     </div>
   );

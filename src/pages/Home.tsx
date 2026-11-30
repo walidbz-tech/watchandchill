@@ -17,7 +17,7 @@ export default function Home() {
       const [tv, an] = await Promise.allSettled([q ? searchTv(q) : tvToday(), listAnime(q || undefined)]);
       setSeries(tv.status === "fulfilled" ? tv.value : []);
       setAnimes(an.status === "fulfilled" ? an.value : []);
-      setError(tv.status === "rejected" && an.status === "rejected" ? "Impossible de contacter les API." : null);
+      setError(tv.status === "rejected" && an.status === "rejected" ? "Could not reach the APIs." : null);
       setLoading(false);
     }, q ? 350 : 0);
     return () => clearTimeout(t);
@@ -29,17 +29,17 @@ export default function Home() {
     <>
       <input
         className="search"
-        placeholder="Rechercher une série ou un anime…"
+        placeholder="Search a show or an anime…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
       {error && <p className="error">{error}</p>}
-      {loading && <p>Chargement…</p>}
+      {loading && <p>Loading…</p>}
 
-      <h2>{searching ? "Séries" : "Séries diffusées aujourd'hui"}</h2>
+      <h2>{searching ? "Shows" : "Shows airing today"}</h2>
       <div className="grid">{series.map((i) => <MediaCard key={`tv-${i.id}`} item={i} />)}</div>
 
-      <h2>{searching ? "Animes" : "Animes en tendance"}</h2>
+      <h2>{searching ? "Anime" : "Trending anime"}</h2>
       <div className="grid">{animes.map((i) => <MediaCard key={`an-${i.id}`} item={i} />)}</div>
     </>
   );
