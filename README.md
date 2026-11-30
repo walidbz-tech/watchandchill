@@ -19,6 +19,14 @@ Tracker de séries et d'animes. Front : Vite + React + TypeScript, Supabase (aut
 
 `public/_redirects` fait fonctionner les routes React (`/tv/123`) sur Cloudflare Pages.
 
+## Tests et Storybook
+
+    npm run test:e2e           # tests Playwright (API simulées)
+    npx playwright install     # une seule fois, pour télécharger les navigateurs
+    npm run storybook          # catalogue de composants, http://localhost:6006
+
+La CI GitHub (`.github/workflows/ci.yml`) lance le build, Storybook et les tests à chaque push.
+
 ## Prochaines étapes
 
 - Supabase : authentification + tables `watchlist` et `watched_episodes`

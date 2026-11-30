@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+import { mockMagicLink, mockPublicApis } from "./fixtures";
+
+test.beforeEach(async ({ page }) => {
+  await mockPublicApis(page);
+});
+
+test("home shows today's shows and trending anime", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Shows airing today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Trending anime" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Test Show/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Test Anime/ })).toBeVisible();
+});
+
+test("search shows results for shows and anime", async ({ page }) => {
+  await page.goto("/");
+  await page.getByPlaceholder("Search a show or an anime…").fill("test");
+  await expect(page.getByRole("heading", { name: "Shows", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Anime", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Test Show/ })).toBeVisible();
+});
+
+test("show page displays details and read-only episodes when signed out", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Test Show/ }).click();
+  await expect(page).toHaveURL(/\/tv\/1$/);
+  await expect(page.getByRole("heading", { name: /Test Show/ })).toBeVisible();
+  await expect(page.getByText("A test show.")).toBeVisible(); // le HTML du synopsis est nettoyé
+  await expect(page.getByRole("link", { name: "Sign in" }).last()).toBeVisible();
+  await expect(page.getByRole("checkbox").first()).toBeDisabled();
+});
+
+test("anime page lists the episodes already aired", async ({ page }) => {
+  await page.goto("/anime/10");
+  await expect(page.getByRole("heading", { name: /Test Anime/ })).toBeVisible();
+  // épisode 3 pas encore diffusé : seuls 1 et 2 sont cochables
+  await expect(page.getByRole("checkbox")).toHaveCount(2);
+});
+
+test("magic link form confirms the email was sent", async ({ page }) => {
+  await mockMagicLink(page);
+  await page.goto("/login");
+  await page.getByPlaceholder("you@example.com").fill("someone@example.com");
+  await page.getByRole("button", { name: "Send magic link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+});
+
+test("protected pages redirect to the sign-in form", async ({ page }) => {
+  for (const path of ["/library", "/calendar", "/stats"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  }
+});

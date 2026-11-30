@@ -46,3 +46,10 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 - Dans l'environnement de Claude, `npm install` est impossible (réseau coupé) : le code n'est pas testé localement. Cloudflare compile à chaque push ; lire le journal de build en cas d'erreur.
 - Pour pousser : `git -c push.negotiate=true push origin main` (l'avertissement "push negotiation failed" est sans conséquence).
 - Interface Cloudflare et tableau de bord Supabase : via l'extension Claude in Chrome (le propriétaire doit être connecté).
+
+## Tests et Storybook
+- Tests de bout en bout : Playwright (`e2e/`, config `playwright.config.ts`), `npm run test:e2e`. Toutes les API (TVmaze, AniList, Supabase) sont simulées dans `e2e/fixtures.ts` : aucun appel réseau réel. Deux projets : desktop et mobile (Pixel 7).
+- Storybook 8 : `npm run storybook` (stories dans `src/**/*.stories.tsx`, exclues du `tsc` de build). Pour chaque nouveau composant visuel, ajouter une story.
+- Intégration continue : `.github/workflows/ci.yml` (build + type-check, build Storybook, tests Playwright) à chaque push sur `main`.
+- Ces tests ont été écrits sans pouvoir les exécuter (pas de réseau dans l'environnement de Claude) : vérifier le premier run de la CI et corriger au besoin.
+- Pour chaque nouveau lot : ajouter ou mettre à jour les tests Playwright correspondants.

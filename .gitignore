@@ -3,3 +3,6 @@ dist
 .dev.vars
 .wrangler
 *.local
+playwright-report
+test-results
+storybook-static
