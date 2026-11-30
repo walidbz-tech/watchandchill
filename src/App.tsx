@@ -33,7 +33,7 @@ export default function App() {
     <>
       <header className="topbar">
         <Link to="/" className="logo">watchAndChill</Link>
-        <nav>
+        <nav className="tabs" aria-label="Main">
           {session ? (
             <>
               <Link to="/library">My list</Link>
@@ -41,12 +41,14 @@ export default function App() {
               <Link to="/feed">Activity</Link>
               <Link to="/friends">Friends</Link>
               <Link to="/stats">Stats</Link>
-              <button className="link" onClick={signOut}>Sign out</button>
             </>
           ) : (
             <Link to="/login">Sign in</Link>
           )}
         </nav>
+        {session && (
+          <button className="link signout" onClick={signOut}>Sign out</button>
+        )}
       </header>
       <main className="container">
         <Routes>

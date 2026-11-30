@@ -32,7 +32,7 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 3. FAIT : calendrier des sorties (page /calendar) : prochains épisodes des titres "Watching" et "To watch", groupés par jour (séries : 3 prochains dans les 60 jours ; animes : prochain épisode avec l'heure)
 4. FAIT : notes sur 10 (fiche du titre, affichées dans "My list") et page /stats (temps total regardé, épisodes vus, note moyenne, titres par statut, top 5). La comparaison avec un ami est au lot 5.
 5. FAIT : amis par lien d'invitation (`/invite/:code`), page /friends (pseudo, lien, liste, retrait), fil d'activité /feed (statuts, notes, épisodes regroupés sur 30 min), j'aime et commentaires, comparaison /friends/:id (stats via la fonction `friend_stats`, titres communs, liste de l'ami). Tables : `friendships`, `invites`, `activity`, `reactions`, `comments`. Un titre marqué privé n'apparaît jamais chez les amis (liste, fil, stats), règle appliquée côté base par les règles d'accès (RLS).
-6. À FAIRE : PWA et finitions mobile
+6. FAIT : PWA installable (manifest, icônes dont maskable, service worker minimal : coquille hors ligne, jamais de cache des données), barre d'onglets en bas sur téléphone, zones sûres iPhone, champs 16 px (pas de zoom), `lang=en`. Fichiers : `public/manifest.webmanifest`, `public/sw.js`, `public/icon-*.png`. Le service worker n'est enregistré qu'en production.
 
 ## Base de données actuelle
 - `profiles` (id = auth.users.id, username, créé par trigger à l'inscription)
