@@ -29,7 +29,7 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 ## Lots
 1. FAIT : comptes par lien magique, statuts (planned / watching / completed / dropped), page "My list"
 2. FAIT : épisodes vus (cases à cocher par épisode, tout cocher par saison), prochain épisode à regarder (fiche + page "My list"), un titre passe en "Watching" quand on coche un épisode
-3. À FAIRE : calendrier des sorties
+3. FAIT : calendrier des sorties (page /calendar) : prochains épisodes des titres "Watching" et "To watch", groupés par jour (séries : 3 prochains dans les 60 jours ; animes : prochain épisode avec l'heure)
 4. À FAIRE : notes et statistiques (temps total)
 5. À FAIRE : amis (`friendships`, `invites`, `activity`, `reactions`, `comments`), comparaison, titres privés
 6. À FAIRE : PWA et finitions mobile

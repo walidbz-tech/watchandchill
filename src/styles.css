@@ -43,3 +43,9 @@ ul.episodes li { padding: 8px 0; border-bottom: 1px solid #23262d; }
 ul.episodes label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
 ul.episodes label.upcoming { opacity: .5; cursor: default; }
 ul.episodes input { transform: scale(1.3); margin-right: 4px; }
+
+/* --- lot 3 : calendrier --- */
+.topbar nav { flex-wrap: wrap; }
+.cal-list { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 8px; }
+.cal-row { display: flex; gap: 12px; align-items: center; background: #171a21; border-radius: 8px; padding: 8px; }
+.cal-row img, .cal-noimg { width: 48px; height: 72px; object-fit: cover; border-radius: 4px; background: #23262d; flex-shrink: 0; }

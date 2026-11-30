@@ -12,6 +12,16 @@ export interface Item {
   poster: string | null;
 }
 
+export const todayLocal = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
+
+export interface Upcoming {
+  season: number;
+  number: number;
+  name: string;
+  date: string; // YYYY-MM-DD
+  time?: string; // heure locale, si connue (animes)
+}
+
 export interface Episode {
   season: number;
   number: number;
@@ -26,6 +36,7 @@ export interface Detail extends Item {
   rating: number | null; // sur 10
   status: string;
   episodeCount: number | null;
+  upcoming: Upcoming[]; // prochains épisodes à sortir (calendrier)
   episodes: Episode[]; // séries : tous les épisodes connus ; animes : épisodes déjà diffusés
 }
 
@@ -69,7 +80,7 @@ export async function searchTv(q: string): Promise<Item[]> {
 
 // Séries diffusées aujourd'hui en streaming (dédoublonnées)
 export async function tvToday(): Promise<Item[]> {
-  const date = new Date().toISOString().slice(0, 10);
+  const date = todayLocal();
   const r = await getJson<{ _embedded?: { show: TvmazeShow } }[]>(`${TVMAZE}/schedule/web?date=${date}`);
   const seen = new Set<number>();
   const out: Item[] = [];
@@ -85,7 +96,7 @@ export async function tvToday(): Promise<Item[]> {
 
 export async function tvDetail(id: string): Promise<Detail> {
   const s = await getJson<TvmazeShow>(`${TVMAZE}/shows/${id}?embed=episodes`);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocal();
   // On ignore les épisodes spéciaux sans numéro
   const eps: Episode[] = (s._embedded?.episodes ?? [])
     .filter((e) => e.number !== null)
@@ -96,6 +107,13 @@ export async function tvDetail(id: string): Promise<Detail> {
       airdate: e.airdate,
       aired: !!e.airdate && e.airdate <= today,
     }));
+  // Jusqu'à 3 prochains épisodes dans les 60 jours
+  const limit = new Date(Date.now() + 60 * 86_400_000).toLocaleDateString("en-CA");
+  const upcoming: Upcoming[] = eps
+    .filter((e) => e.airdate && e.airdate >= today && e.airdate <= limit)
+    .sort((a, b) => a.airdate.localeCompare(b.airdate) || a.season - b.season || a.number - b.number)
+    .slice(0, 3)
+    .map((e) => ({ season: e.season, number: e.number, name: e.name, date: e.airdate }));
   return {
     ...tvItem(s),
     synopsis: stripHtml(s.summary),
@@ -103,6 +121,7 @@ export async function tvDetail(id: string): Promise<Detail> {
     rating: s.rating.average,
     status: s.status,
     episodeCount: eps.length,
+    upcoming,
     episodes: eps,
   };
 }
@@ -121,7 +140,7 @@ interface AniMedia {
   genres: string[];
   episodes: number | null;
   status: string;
-  nextAiringEpisode?: { episode: number } | null;
+  nextAiringEpisode?: { episode: number; airingAt: number } | null;
 }
 
 async function anilist<T>(query: string, variables: Record<string, unknown>): Promise<T> {
@@ -164,7 +183,7 @@ query ($id: Int) {
   Media(id: $id, type: ANIME) {
     id title { romaji english } coverImage { large extraLarge } seasonYear
     averageScore description(asHtml: false) genres episodes status
-    nextAiringEpisode { episode }
+    nextAiringEpisode { episode airingAt }
   }
 }`;
 
@@ -188,6 +207,20 @@ export async function animeDetail(id: string): Promise<Detail> {
     rating: m.averageScore ? m.averageScore / 10 : null,
     status: m.status,
     episodeCount: m.episodes,
+    upcoming: m.nextAiringEpisode
+      ? [
+          {
+            season: 1,
+            number: m.nextAiringEpisode.episode,
+            name: `Episode ${m.nextAiringEpisode.episode}`,
+            date: new Date(m.nextAiringEpisode.airingAt * 1000).toLocaleDateString("en-CA"),
+            time: new Date(m.nextAiringEpisode.airingAt * 1000).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          },
+        ]
+      : [],
     episodes,
   };
 }

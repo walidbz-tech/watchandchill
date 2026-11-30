@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { useAuth } from "./lib/auth";
+import Calendar from "./pages/Calendar";
 import Detail from "./pages/Detail";
 import Home from "./pages/Home";
 import Library from "./pages/Library";
@@ -15,6 +16,7 @@ export default function App() {
           {session ? (
             <>
               <Link to="/library">My list</Link>
+              <Link to="/calendar">Calendar</Link>
               <button className="link" onClick={signOut}>Sign out</button>
             </>
           ) : (
@@ -27,6 +29,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/calendar" element={<Calendar />} />
           <Route path="/:kind/:id" element={<Detail />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
