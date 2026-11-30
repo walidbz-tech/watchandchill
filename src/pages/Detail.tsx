@@ -22,7 +22,7 @@ export default function Detail() {
   if (error) return <p className="error">{error}</p>;
   if (!data) return <p>Loading…</p>;
 
-  const item = { kind: data.kind, id: data.id, title: data.title, year: data.year, poster: data.poster };
+  const item = { kind: data.kind, id: data.id, title: data.title, year: data.year, poster: data.poster, runtime: data.runtime };
 
   return (
     <div className="detail">

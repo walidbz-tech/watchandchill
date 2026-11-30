@@ -9,6 +9,7 @@ import {
   getEntry,
   removeEntry,
   setPrivate,
+  setRating,
   setStatus,
 } from "../lib/library";
 
@@ -47,6 +48,24 @@ export default function StatusPicker({ item }: { item: Item }) {
       </div>
       {entry && (
         <div className="status-extra">
+          <label>
+            Your rating:{" "}
+            <select
+              className="rating-select"
+              value={entry.rating ?? ""}
+              onChange={(e) => {
+                const value = e.target.value === "" ? null : Number(e.target.value);
+                run(setRating(entry.id, value).then(() => setEntry({ ...entry, rating: value })));
+              }}
+            >
+              <option value="">Not rated</option>
+              {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => (
+                <option key={n} value={n}>
+                  {n} / 10
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             <input
               type="checkbox"

@@ -21,6 +21,8 @@ export interface LibraryEntry {
   year: string | null;
   status: Status;
   is_private: boolean;
+  rating: number | null;
+  runtime_minutes: number | null;
 }
 
 export async function getEntry(kind: Kind, externalId: number): Promise<LibraryEntry | null> {
@@ -45,6 +47,8 @@ export async function setStatus(item: Item, status: Status): Promise<LibraryEntr
         poster: item.poster,
         year: item.year,
         status,
+        // on n'écrase jamais une durée connue par "inconnue"
+        ...(item.runtime != null ? { runtime_minutes: item.runtime } : {}),
       },
       { onConflict: "user_id,kind,external_id" },
     )
@@ -75,4 +79,14 @@ export async function ensureWatching(item: Item): Promise<void> {
   const existing = await getEntry(item.kind, item.id);
   if (existing && existing.status !== "planned") return;
   await setStatus(item, "watching");
+}
+
+export async function setRating(entryId: number, rating: number | null): Promise<void> {
+  const { error } = await supabase.from("library").update({ rating }).eq("id", entryId);
+  if (error) throw new Error(error.message);
+}
+
+export async function setRuntime(entryId: number, minutes: number): Promise<void> {
+  const { error } = await supabase.from("library").update({ runtime_minutes: minutes }).eq("id", entryId);
+  if (error) throw new Error(error.message);
 }

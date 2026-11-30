@@ -10,6 +10,7 @@ export interface Item {
   title: string;
   year: string;
   poster: string | null;
+  runtime?: number | null; // durée d'un épisode en minutes (renseignée sur les fiches détail)
 }
 
 export const todayLocal = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
@@ -56,6 +57,8 @@ interface TvmazeShow {
   genres: string[];
   rating: { average: number | null };
   status: string;
+  runtime: number | null;
+  averageRuntime: number | null;
   _embedded?: { episodes?: { season: number; number: number | null; name: string; airdate: string }[] };
 }
 
@@ -121,6 +124,7 @@ export async function tvDetail(id: string): Promise<Detail> {
     rating: s.rating.average,
     status: s.status,
     episodeCount: eps.length,
+    runtime: s.runtime ?? s.averageRuntime ?? null,
     upcoming,
     episodes: eps,
   };
@@ -140,6 +144,7 @@ interface AniMedia {
   genres: string[];
   episodes: number | null;
   status: string;
+  duration?: number | null;
   nextAiringEpisode?: { episode: number; airingAt: number } | null;
 }
 
@@ -183,6 +188,7 @@ query ($id: Int) {
   Media(id: $id, type: ANIME) {
     id title { romaji english } coverImage { large extraLarge } seasonYear
     averageScore description(asHtml: false) genres episodes status
+    duration
     nextAiringEpisode { episode airingAt }
   }
 }`;
@@ -207,6 +213,7 @@ export async function animeDetail(id: string): Promise<Detail> {
     rating: m.averageScore ? m.averageScore / 10 : null,
     status: m.status,
     episodeCount: m.episodes,
+    runtime: m.duration ?? null,
     upcoming: m.nextAiringEpisode
       ? [
           {

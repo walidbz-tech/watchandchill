@@ -63,7 +63,13 @@ export default function Library() {
                 <MediaCard
                   key={e.id}
                   item={{ kind: e.kind, id: e.external_id, title: e.title, year: e.year ?? "", poster: e.poster }}
-                  subtitle={status === "watching" ? nextLabels[`${e.kind}-${e.external_id}`] : undefined}
+                  subtitle={
+                    status === "watching" && nextLabels[`${e.kind}-${e.external_id}`]
+                      ? nextLabels[`${e.kind}-${e.external_id}`]
+                      : e.rating
+                        ? `★ ${e.rating}/10`
+                        : undefined
+                  }
                 />
               ))}
             </div>

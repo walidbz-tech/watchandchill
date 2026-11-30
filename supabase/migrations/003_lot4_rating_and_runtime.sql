@@ -1,0 +1,2 @@
+-- Appliquée sur le projet Supabase "watchandchill" (lot 4) :
+-- library.rating (1-10) et library.runtime_minutes (durée d'un épisode, 1-600).
