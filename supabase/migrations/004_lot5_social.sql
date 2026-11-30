@@ -1,0 +1,5 @@
+-- Lot 5 : amis, invitations, fil d'activité, j'aime, commentaires.
+-- Migration appliquée directement via le connecteur Supabase (nom : lot5_social).
+-- Contenu : schéma private (are_friends, is_title_private), tables friendships, invites, activity,
+-- reactions, comments, fonctions get_invite_info / accept_invite / rotate_invite / friend_stats,
+-- triggers library_activity et watched_episodes_activity, règles d'accès (RLS) pour les amis.

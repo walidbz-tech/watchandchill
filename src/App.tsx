@@ -1,14 +1,34 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./lib/auth";
 import Calendar from "./pages/Calendar";
+import Compare from "./pages/Compare";
 import Detail from "./pages/Detail";
+import Feed from "./pages/Feed";
+import Friends from "./pages/Friends";
 import Home from "./pages/Home";
+import Invite, { PENDING_INVITE_KEY } from "./pages/Invite";
 import Library from "./pages/Library";
 import Login from "./pages/Login";
 import Stats from "./pages/Stats";
 
 export default function App() {
   const { session, signOut } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Un ami a ouvert un lien d'invitation avant de se connecter : une fois connecté, on l'y ramène
+  useEffect(() => {
+    if (!session || location.pathname.startsWith("/invite/")) return;
+    let code: string | null = null;
+    try {
+      code = localStorage.getItem(PENDING_INVITE_KEY);
+    } catch {
+      /* stockage indisponible */
+    }
+    if (code) navigate(`/invite/${code}`, { replace: true });
+  }, [session, location.pathname, navigate]);
+
   return (
     <>
       <header className="topbar">
@@ -18,6 +38,8 @@ export default function App() {
             <>
               <Link to="/library">My list</Link>
               <Link to="/calendar">Calendar</Link>
+              <Link to="/feed">Activity</Link>
+              <Link to="/friends">Friends</Link>
               <Link to="/stats">Stats</Link>
               <button className="link" onClick={signOut}>Sign out</button>
             </>
@@ -33,6 +55,10 @@ export default function App() {
           <Route path="/library" element={<Library />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/stats" element={<Stats />} />
+          <Route path="/feed" element={<Feed />} />
+          <Route path="/friends" element={<Friends />} />
+          <Route path="/friends/:id" element={<Compare />} />
+          <Route path="/invite/:code" element={<Invite />} />
           <Route path="/:kind/:id" element={<Detail />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>

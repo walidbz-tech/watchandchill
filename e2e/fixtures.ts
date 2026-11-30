@@ -1,4 +1,4 @@
-import { Page, Route } from "@playwright/test";
+import { Page, Request, Route } from "@playwright/test";
 
 const SUPABASE_REF = "jmdjdfbmpmphhbltnpdf";
 
@@ -89,8 +89,11 @@ export async function mockMagicLink(page: Page) {
   });
 }
 
+export const FAKE_USER_ID = "00000000-0000-0000-0000-000000000001";
+export const FRIEND_ID = "00000000-0000-0000-0000-000000000002";
+
 const FAKE_USER = {
-  id: "00000000-0000-0000-0000-000000000001",
+  id: FAKE_USER_ID,
   aud: "authenticated",
   role: "authenticated",
   email: "test@example.com",
@@ -167,7 +170,11 @@ export async function loginAsFakeUser(page: Page, initialLibrary: LibraryRow[] =
   await page.route(/supabase\.co\/rest\/v1\/library/, async (route) => {
     const req = route.request();
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
-    if (req.method() === "GET") return reply(route, library);
+    if (req.method() === "GET") {
+      const filter = new URL(req.url()).searchParams.get("user_id");
+      const wanted = filter?.startsWith("eq.") ? filter.slice(3) : FAKE_USER_ID;
+      return reply(route, library.filter((r) => r.user_id === wanted));
+    }
     if (req.method() === "POST") {
       const body = req.postDataJSON() as Partial<LibraryRow> | Partial<LibraryRow>[];
       const created: LibraryRow[] = [];
@@ -201,4 +208,187 @@ export async function loginAsFakeUser(page: Page, initialLibrary: LibraryRow[] =
   });
 
   return { library, watched };
+}
+
+/* ------------------------------------------------------------------ */
+/* Amis, activité, invitations                                        */
+/* ------------------------------------------------------------------ */
+
+export interface ProfileFixture {
+  id: string;
+  username: string | null;
+}
+
+export interface ActivityFixture {
+  id: number;
+  user_id: string;
+  type: "status" | "rating" | "episodes";
+  kind: "tv" | "anime";
+  external_id: number;
+  title: string;
+  poster: string | null;
+  status: "planned" | "watching" | "completed" | "dropped" | null;
+  rating: number | null;
+  season: number | null;
+  episode: number | null;
+  episode_count: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const activityRow = (over: Partial<ActivityFixture>): ActivityFixture => ({
+  id: 1,
+  user_id: FRIEND_ID,
+  type: "status",
+  kind: "tv",
+  external_id: 1,
+  title: "Test Show",
+  poster: "https://static.tvmaze.com/p.jpg",
+  status: "watching",
+  rating: null,
+  season: null,
+  episode: null,
+  episode_count: null,
+  created_at: new Date(Date.now() - 3_600_000).toISOString(),
+  updated_at: new Date(Date.now() - 3_600_000).toISOString(),
+  ...over,
+});
+
+export interface StatsFixture {
+  minutes: number;
+  episodes: number;
+  titles: number;
+  completed: number;
+  avg_rating: number | null;
+}
+
+export interface SocialData {
+  profiles: ProfileFixture[];
+  friendships?: { id: number; user_low: string; user_high: string }[];
+  activity?: ActivityFixture[];
+  comments?: { id: number; activity_id: number; user_id: string; author_name: string; body: string; created_at: string }[];
+  reactions?: { activity_id: number; user_id: string }[];
+  inviteCode?: string;
+  inviteInfo?: { username: string | null; already_friends: boolean } | null;
+  stats?: Record<string, StatsFixture>;
+}
+
+async function mockRoute(page: Page, pattern: RegExp, handler: (route: Route, req: Request) => unknown) {
+  await page.route(pattern, (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    return handler(route, route.request());
+  });
+}
+
+const eqParam = (req: Request, name: string) => {
+  const v = new URL(req.url()).searchParams.get(name);
+  return v?.startsWith("eq.") ? v.slice(3) : null;
+};
+
+/**
+ * Simule les tables et fonctions du lot 5. Renvoie les tableaux modifiables et la liste des appels
+ * (par exemple "accept_invite:abc") pour que les tests puissent vérifier ce que l'application a envoyé.
+ */
+export async function mockSocial(page: Page, data: SocialData) {
+  const profiles = data.profiles;
+  const reactions = [...(data.reactions ?? [])];
+  const comments = [...(data.comments ?? [])];
+  const calls: string[] = [];
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/profiles/, (route, req) => {
+    if (req.method() === "PATCH") {
+      const me = profiles.find((p) => p.id === FAKE_USER_ID);
+      if (me) me.username = (req.postDataJSON() as { username: string }).username;
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    const id = new URL(req.url()).searchParams.get("id") ?? "";
+    let rows = profiles;
+    if (id.startsWith("eq.")) rows = profiles.filter((p) => p.id === id.slice(3));
+    else if (id.startsWith("in.")) {
+      const ids = id.slice(4, -1).split(",").map((x) => x.replace(/"/g, ""));
+      rows = profiles.filter((p) => ids.includes(p.id));
+    }
+    return json(route, rows);
+  });
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/invites/, (route) =>
+    json(route, data.inviteCode ? [{ code: data.inviteCode }] : []),
+  );
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/friendships/, (route, req) => {
+    if (req.method() === "DELETE") {
+      calls.push("remove_friend");
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    return json(route, data.friendships ?? []);
+  });
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/activity/, (route) =>
+    json(
+      route,
+      (data.activity ?? []).map((a) => ({
+        ...a,
+        profiles: { username: profiles.find((p) => p.id === a.user_id)?.username ?? null },
+      })),
+    ),
+  );
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/reactions/, (route, req) => {
+    if (req.method() === "POST") {
+      const body = req.postDataJSON() as { activity_id: number };
+      reactions.push({ activity_id: body.activity_id, user_id: FAKE_USER_ID });
+      calls.push(`like:${body.activity_id}`);
+      return route.fulfill({ status: 201, headers: CORS });
+    }
+    if (req.method() === "DELETE") {
+      const activityId = Number(eqParam(req, "activity_id"));
+      const index = reactions.findIndex((r) => r.activity_id === activityId && r.user_id === FAKE_USER_ID);
+      if (index >= 0) reactions.splice(index, 1);
+      calls.push(`unlike:${activityId}`);
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    return json(route, reactions);
+  });
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/comments/, (route, req) => {
+    if (req.method() === "POST") {
+      const body = req.postDataJSON() as { activity_id: number; body: string };
+      const row = {
+        id: comments.length + 100,
+        activity_id: body.activity_id,
+        user_id: FAKE_USER_ID,
+        author_name: profiles.find((p) => p.id === FAKE_USER_ID)?.username ?? "Someone",
+        body: body.body,
+        created_at: new Date().toISOString(),
+      };
+      comments.push(row);
+      return json(route, row, 201);
+    }
+    if (req.method() === "DELETE") {
+      const id = Number(eqParam(req, "id"));
+      const index = comments.findIndex((c) => c.id === id);
+      if (index >= 0) comments.splice(index, 1);
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    return json(route, comments);
+  });
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/rpc\/get_invite_info/, (route) =>
+    json(route, data.inviteInfo ? [data.inviteInfo] : []),
+  );
+  await mockRoute(page, /supabase\.co\/rest\/v1\/rpc\/accept_invite/, (route, req) => {
+    calls.push(`accept_invite:${(req.postDataJSON() as { p_code: string }).p_code}`);
+    return json(route, data.inviteInfo?.username ?? "alice");
+  });
+  await mockRoute(page, /supabase\.co\/rest\/v1\/rpc\/rotate_invite/, (route) => {
+    calls.push("rotate_invite");
+    return json(route, "rotated-code");
+  });
+  await mockRoute(page, /supabase\.co\/rest\/v1\/rpc\/friend_stats/, (route, req) => {
+    const who = (req.postDataJSON() as { p_friend: string }).p_friend;
+    const stats = data.stats?.[who] ?? { minutes: 0, episodes: 0, titles: 0, completed: 0, avg_rating: null };
+    return json(route, [stats]);
+  });
+
+  return { profiles, reactions, comments, calls };
 }

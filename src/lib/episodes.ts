@@ -64,6 +64,8 @@ export async function setEpisodes(item: Item, eps: EpRef[], watched: boolean): P
   if (eps.length === 0) return;
 
   if (watched) {
+    // D'abord la fiche dans la liste (le fil d'activité des amis en dépend), ensuite les épisodes
+    await ensureWatching(item);
     const rows = eps.map((e) => ({
       kind: item.kind,
       external_id: item.id,
@@ -79,7 +81,6 @@ export async function setEpisodes(item: Item, eps: EpRef[], watched: boolean): P
         });
       if (error) throw new Error(error.message);
     }
-    await ensureWatching(item);
     return;
   }
 

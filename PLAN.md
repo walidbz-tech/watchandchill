@@ -31,7 +31,7 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 2. FAIT : épisodes vus (cases à cocher par épisode, tout cocher par saison), prochain épisode à regarder (fiche + page "My list"), un titre passe en "Watching" quand on coche un épisode
 3. FAIT : calendrier des sorties (page /calendar) : prochains épisodes des titres "Watching" et "To watch", groupés par jour (séries : 3 prochains dans les 60 jours ; animes : prochain épisode avec l'heure)
 4. FAIT : notes sur 10 (fiche du titre, affichées dans "My list") et page /stats (temps total regardé, épisodes vus, note moyenne, titres par statut, top 5). La comparaison avec un ami est au lot 5.
-5. À FAIRE : amis (`friendships`, `invites`, `activity`, `reactions`, `comments`), comparaison, titres privés
+5. FAIT : amis par lien d'invitation (`/invite/:code`), page /friends (pseudo, lien, liste, retrait), fil d'activité /feed (statuts, notes, épisodes regroupés sur 30 min), j'aime et commentaires, comparaison /friends/:id (stats via la fonction `friend_stats`, titres communs, liste de l'ami). Tables : `friendships`, `invites`, `activity`, `reactions`, `comments`. Un titre marqué privé n'apparaît jamais chez les amis (liste, fil, stats), règle appliquée côté base par les règles d'accès (RLS).
 6. À FAIRE : PWA et finitions mobile
 
 ## Base de données actuelle
@@ -39,7 +39,7 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 - `library` (user_id, kind `tv`/`anime`, external_id, title, poster, year, status, is_private, timestamps ; unique par user + kind + external_id)
 - `library` a aussi `rating` (1-10) et `runtime_minutes` (durée d'un épisode, complétée automatiquement)
 - `watched_episodes` (user_id, kind, external_id, season, episode ; unique par épisode ; animes = saison 1)
-- RLS activée : chaque utilisateur ne lit et ne modifie que ses lignes. Les règles d'accès pour les amis arrivent au lot 5.
+- RLS activée : chaque utilisateur ne lit et ne modifie que ses lignes. Lot 5 : les amis lisent uniquement les titres non privés (voir `supabase/migrations/004_lot5_social.sql`).
 - Les migrations sont appliquées via le connecteur Supabase ; une trace est dans `supabase/migrations/`.
 
 ## Notes de travail

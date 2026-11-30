@@ -2,20 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Kind, detailCached } from "../api";
 import { useAuth } from "../lib/auth";
+import { formatDuration } from "../lib/format";
 import { listAllWatched } from "../lib/episodes";
 import { LibraryEntry, STATUS_LABELS, STATUS_ORDER, listLibrary, setRuntime } from "../lib/library";
 
 // Durée par défaut d'un épisode, tant que la vraie durée n'est pas connue
 const DEFAULT_RUNTIME: Record<Kind, number> = { tv: 40, anime: 24 };
-
-export function formatDuration(totalMinutes: number): string {
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = Math.round(totalMinutes % 60);
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  return `${minutes}m`;
-}
 
 export default function Stats() {
   const { session, loading } = useAuth();
