@@ -1,0 +1,1 @@
+-- Appliquée sur le projet Supabase "watchandchill" (lot 2) : table watched_episodes avec RLS (lecture, ajout, suppression de ses propres lignes).

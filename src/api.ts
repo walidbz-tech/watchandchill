@@ -14,9 +14,10 @@ export interface Item {
 
 export interface Episode {
   season: number;
-  number: number | null;
+  number: number;
   name: string;
   airdate: string;
+  aired: boolean; // déjà diffusé (donc cochable)
 }
 
 export interface Detail extends Item {
@@ -25,7 +26,7 @@ export interface Detail extends Item {
   rating: number | null; // sur 10
   status: string;
   episodeCount: number | null;
-  episodes: Episode[]; // vide pour les animes (on n'a que le nombre)
+  episodes: Episode[]; // séries : tous les épisodes connus ; animes : épisodes déjà diffusés
 }
 
 const stripHtml = (html: string | null | undefined): string =>
@@ -84,7 +85,17 @@ export async function tvToday(): Promise<Item[]> {
 
 export async function tvDetail(id: string): Promise<Detail> {
   const s = await getJson<TvmazeShow>(`${TVMAZE}/shows/${id}?embed=episodes`);
-  const eps = s._embedded?.episodes ?? [];
+  const today = new Date().toISOString().slice(0, 10);
+  // On ignore les épisodes spéciaux sans numéro
+  const eps: Episode[] = (s._embedded?.episodes ?? [])
+    .filter((e) => e.number !== null)
+    .map((e) => ({
+      season: e.season,
+      number: e.number as number,
+      name: e.name,
+      airdate: e.airdate,
+      aired: !!e.airdate && e.airdate <= today,
+    }));
   return {
     ...tvItem(s),
     synopsis: stripHtml(s.summary),
@@ -92,7 +103,7 @@ export async function tvDetail(id: string): Promise<Detail> {
     rating: s.rating.average,
     status: s.status,
     episodeCount: eps.length,
-    episodes: eps.map((e) => ({ season: e.season, number: e.number, name: e.name, airdate: e.airdate })),
+    episodes: eps,
   };
 }
 
@@ -110,6 +121,7 @@ interface AniMedia {
   genres: string[];
   episodes: number | null;
   status: string;
+  nextAiringEpisode?: { episode: number } | null;
 }
 
 async function anilist<T>(query: string, variables: Record<string, unknown>): Promise<T> {
@@ -152,12 +164,22 @@ query ($id: Int) {
   Media(id: $id, type: ANIME) {
     id title { romaji english } coverImage { large extraLarge } seasonYear
     averageScore description(asHtml: false) genres episodes status
+    nextAiringEpisode { episode }
   }
 }`;
 
 export async function animeDetail(id: string): Promise<Detail> {
   const d = await anilist<{ Media: AniMedia }>(DETAIL_QUERY, { id: Number(id) });
   const m = d.Media;
+  // Épisodes déjà diffusés : avant le prochain à sortir, sinon tous
+  const aired = m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : (m.episodes ?? 0);
+  const episodes: Episode[] = Array.from({ length: Math.max(aired, 0) }, (_, i) => ({
+    season: 1,
+    number: i + 1,
+    name: `Episode ${i + 1}`,
+    airdate: "",
+    aired: true,
+  }));
   return {
     ...animeItem(m),
     poster: m.coverImage.extraLarge ?? m.coverImage.large,
@@ -166,6 +188,20 @@ export async function animeDetail(id: string): Promise<Detail> {
     rating: m.averageScore ? m.averageScore / 10 : null,
     status: m.status,
     episodeCount: m.episodes,
-    episodes: [],
+    episodes,
   };
+}
+
+// Cache en mémoire : évite de rappeler l'API pour un même titre
+const detailCache = new Map<string, Promise<Detail>>();
+
+export function detailCached(kind: Kind, id: string | number): Promise<Detail> {
+  const key = `${kind}-${id}`;
+  let p = detailCache.get(key);
+  if (!p) {
+    p = kind === "tv" ? tvDetail(String(id)) : animeDetail(String(id));
+    p.catch(() => detailCache.delete(key));
+    detailCache.set(key, p);
+  }
+  return p;
 }

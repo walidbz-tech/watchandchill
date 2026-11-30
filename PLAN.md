@@ -28,7 +28,7 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 
 ## Lots
 1. FAIT : comptes par lien magique, statuts (planned / watching / completed / dropped), page "My list"
-2. À FAIRE : épisodes vus et prochain épisode à regarder (table `watched_episodes`)
+2. FAIT : épisodes vus (cases à cocher par épisode, tout cocher par saison), prochain épisode à regarder (fiche + page "My list"), un titre passe en "Watching" quand on coche un épisode
 3. À FAIRE : calendrier des sorties
 4. À FAIRE : notes et statistiques (temps total)
 5. À FAIRE : amis (`friendships`, `invites`, `activity`, `reactions`, `comments`), comparaison, titres privés
@@ -37,6 +37,7 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 ## Base de données actuelle
 - `profiles` (id = auth.users.id, username, créé par trigger à l'inscription)
 - `library` (user_id, kind `tv`/`anime`, external_id, title, poster, year, status, is_private, timestamps ; unique par user + kind + external_id)
+- `watched_episodes` (user_id, kind, external_id, season, episode ; unique par épisode ; animes = saison 1)
 - RLS activée : chaque utilisateur ne lit et ne modifie que ses lignes. Les règles d'accès pour les amis arrivent au lot 5.
 - Les migrations sont appliquées via le connecteur Supabase ; une trace est dans `supabase/migrations/`.
 

@@ -69,3 +69,10 @@ export async function listLibrary(): Promise<LibraryEntry[]> {
   if (error) throw new Error(error.message);
   return data as LibraryEntry[];
 }
+
+// Quand on coche un épisode, le titre passe automatiquement en "Watching" s'il était "To watch" ou absent.
+export async function ensureWatching(item: Item): Promise<void> {
+  const existing = await getEntry(item.kind, item.id);
+  if (existing && existing.status !== "planned") return;
+  await setStatus(item, "watching");
+}
