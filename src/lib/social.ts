@@ -145,11 +145,19 @@ export async function listLibraryOf(userId: string): Promise<LibraryEntry[]> {
 export async function listActivity(limit = 50): Promise<ActivityRow[]> {
   const { data, error } = await supabase
     .from("activity")
-    .select("*, profiles(username)")
+    .select("*")
     .order("updated_at", { ascending: false })
     .limit(limit);
   check(error);
-  return (data ?? []) as ActivityRow[];
+  const rows = (data ?? []) as Omit<ActivityRow, "profiles">[];
+  const userIds = [...new Set(rows.map((r) => r.user_id))];
+  const names = new Map<string, string | null>();
+  if (userIds.length > 0) {
+    const res = await supabase.from("profiles").select("id, username").in("id", userIds);
+    check(res.error);
+    for (const p of (res.data ?? []) as Profile[]) names.set(p.id, p.username);
+  }
+  return rows.map((r) => ({ ...r, profiles: { username: names.get(r.user_id) ?? null } }));
 }
 
 export async function listReactions(activityIds: number[]): Promise<{ activity_id: number; user_id: string }[]> {
