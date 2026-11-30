@@ -1,0 +1,46 @@
+# watchAndChill: plan et état du projet
+
+> Lire ce fichier en premier à chaque nouvelle session. Le propriétaire ne code pas et ne relit pas le code : Claude écrit, pousse sur `main` et déploie. Aucun secret dans ce fichier ni dans le dépôt.
+
+## Idée
+Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage : le propriétaire et quelques proches. Mobile d'abord (PWA à la fin). Interface et contenu en **anglais**.
+
+## Stack
+- Front : Vite + React + TypeScript (dossier `src/`)
+- Séries : API TVmaze (sans clé). Animes : API AniList GraphQL (sans clé). Pas de films.
+- Auth et base : Supabase, connexion par **lien magique** par email
+- Hébergement : Cloudflare Pages, site statique, redéploiement automatique à chaque push sur `main`
+
+## Identifiants (publics, sans secret)
+- Dépôt : github.com/walidbz-tech/watchandchill (branche `main`)
+- Site : https://watchandchill.pages.dev
+- Supabase : projet `watchandchill`, id `jmdjdfbmpmphhbltnpdf`, région eu-west-3, organisation "walidbz-tech's Org"
+- Cloudflare Pages : projet `watchandchill`, build `npm run build`, sortie `dist`
+- La clé Supabase "publishable" est publique par conception (dans `src/lib/supabase.ts`). Ne jamais mettre la clé `service_role` dans le code.
+- Supabase Auth : Site URL et Redirect URL = https://watchandchill.pages.dev
+
+## Décisions
+- Amis : ajout par **lien d'invitation** ; fil d'activité complet (statuts, notes, épisodes vus) ; j'aime et commentaires ; bouton **privé par titre** (`library.is_private`)
+- Calendrier : prochains épisodes des titres suivis uniquement
+- Stats : temps total passé, comparaison avec un ami
+- Pas de notifications
+- Envoi d'emails : l'envoi par défaut de Supabase est très limité ; brancher un service SMTP (par exemple Resend) avant d'inviter les proches
+
+## Lots
+1. FAIT : comptes par lien magique, statuts (planned / watching / completed / dropped), page "My list"
+2. À FAIRE : épisodes vus et prochain épisode à regarder (table `watched_episodes`)
+3. À FAIRE : calendrier des sorties
+4. À FAIRE : notes et statistiques (temps total)
+5. À FAIRE : amis (`friendships`, `invites`, `activity`, `reactions`, `comments`), comparaison, titres privés
+6. À FAIRE : PWA et finitions mobile
+
+## Base de données actuelle
+- `profiles` (id = auth.users.id, username, créé par trigger à l'inscription)
+- `library` (user_id, kind `tv`/`anime`, external_id, title, poster, year, status, is_private, timestamps ; unique par user + kind + external_id)
+- RLS activée : chaque utilisateur ne lit et ne modifie que ses lignes. Les règles d'accès pour les amis arrivent au lot 5.
+- Les migrations sont appliquées via le connecteur Supabase ; une trace est dans `supabase/migrations/`.
+
+## Notes de travail
+- Dans l'environnement de Claude, `npm install` est impossible (réseau coupé) : le code n'est pas testé localement. Cloudflare compile à chaque push ; lire le journal de build en cas d'erreur.
+- Pour pousser : `git -c push.negotiate=true push origin main` (l'avertissement "push negotiation failed" est sans conséquence).
+- Interface Cloudflare et tableau de bord Supabase : via l'extension Claude in Chrome (le propriétaire doit être connecté).
