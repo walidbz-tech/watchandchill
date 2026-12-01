@@ -25,5 +25,8 @@ test("you can record and send a voice message", async ({ page, browserName }) =>
   const player = page.getByLabel("Voice message", { exact: true });
   await expect(player).toBeAttached();
   await expect(player).toHaveAttribute("src", /comment-media\/.+\.webm/);
+  // Régression : le lecteur ne doit pas être écrasé (largeur en % dans une bulle ajustée au contenu)
+  const box = await player.boundingBox();
+  expect(box!.width).toBeGreaterThan(200);
   expect(db.uploads.some((u) => u.path.endsWith(".webm"))).toBe(true);
 });
