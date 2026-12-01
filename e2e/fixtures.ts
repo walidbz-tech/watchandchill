@@ -33,7 +33,7 @@ export const TV_SHOW = {
 const TV_EPISODES = [
   { season: 1, number: 1, name: "Pilot", airdate: isoDay(-14) },
   { season: 1, number: 2, name: "Second", airdate: isoDay(-7) },
-  { season: 1, number: 3, name: "Third", airdate: isoDay(7) },
+  { season: 1, number: 3, name: "Third", airdate: isoDay(7), airtime: "21:00", airstamp: `${isoDay(7)}T20:00:00+00:00` },
 ];
 
 const ANIME = {
@@ -159,13 +159,6 @@ export async function loginAsFakeUser(page: Page, initialLibrary: LibraryRow[] =
   await page.route(/supabase\.co\/auth\/v1\//, (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
     return json(route, FAKE_USER);
-  });
-
-  // Lien d'abonnement calendrier (Google / Apple)
-  await page.route(/supabase\.co\/rest\/v1\/rpc\/(get|rotate)_calendar_token/, (route) => {
-    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
-    const rotated = route.request().url().includes("rotate_");
-    return json(route, rotated ? "b".repeat(32) : "a".repeat(32));
   });
 
   // Renvoie un objet si le client a demandé .single(), sinon un tableau

@@ -52,3 +52,33 @@ test("protected pages redirect to the sign-in form", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   }
 });
+
+test("show page lets you add the next episode to Google or Apple Calendar", async ({ page }) => {
+  await page.goto("/tv/1");
+  await expect(page.getByRole("heading", { name: "Add to your calendar" })).toBeVisible();
+
+  const google = page.getByRole("link", { name: "Add S1E3 to Google Calendar" });
+  const href = (await google.getAttribute("href")) ?? "";
+  expect(href).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/render\?/);
+  const params = new URL(href).searchParams;
+  expect(params.get("action")).toBe("TEMPLATE");
+  expect(params.get("text")).toBe("Test Show S1E3");
+  expect(params.get("dates")).toMatch(/^\d{8}T\d{6}Z\/\d{8}T\d{6}Z$/);
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Add S1E3 to Apple Calendar" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("test-show.ics");
+  const path = await download.path();
+  const text = (await import("node:fs")).readFileSync(path!, "utf8");
+  expect(text).toContain("BEGIN:VCALENDAR");
+  expect(text).toContain("SUMMARY:Test Show S1E3");
+  expect(text).toContain("DTSTART:");
+  expect(text).toContain("END:VCALENDAR");
+});
+
+test("anime page offers the same calendar buttons", async ({ page }) => {
+  await page.goto("/anime/10");
+  await expect(page.getByRole("link", { name: "Add Ep 3 to Google Calendar" })).toBeVisible();
+});

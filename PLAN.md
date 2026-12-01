@@ -54,8 +54,7 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 - Ces tests ont été écrits sans pouvoir les exécuter (pas de réseau dans l'environnement de Claude) : vérifier le premier run de la CI et corriger au besoin.
 - Pour chaque nouveau lot : ajouter ou mettre à jour les tests Playwright correspondants.
 
-## Ajout : abonnement calendrier (Google / Apple)
-- Page /calendar : bloc "Add to Google or Apple Calendar" (liens Google, Apple/webcal, copier le lien, nouveau lien).
-- Base : table `calendar_feeds` (jeton secret par utilisateur), fonctions `get_calendar_token` et `rotate_calendar_token`.
-- Fonction Edge `calendar-feed` (sans JWT, accès par jeton) : lit les titres Watching et To watch, interroge TVmaze et AniList, renvoie un fichier .ics (90 jours, 8 épisodes par série max, 60 titres max). Événements "toute la journée" quand l'heure de diffusion est inconnue.
-- Les applications de calendrier rafraîchissent le lien elles-mêmes (Google : souvent 12 à 24 h).
+## Ajout : ajouter les prochains épisodes à Google Agenda / Apple Calendrier
+- Fiche d'un titre : bloc "Add to your calendar" avec, pour chaque prochain épisode (3 max, 60 jours), un bouton Google (ouvre Google Agenda avec l'événement pré-rempli) et un bouton Apple (télécharge un fichier .ics que l'app Calendrier ajoute), plus "Add all" (un .ics avec tous les épisodes).
+- Tout est généré dans le navigateur (aucune table, aucune fonction serveur). Fichiers : `src/lib/calendarLinks.ts`, `src/components/AddToCalendar.tsx`.
+- Google n'accepte qu'un événement par lien : épisode par épisode. Pas d'abonnement par lien : choix de l'utilisateur.

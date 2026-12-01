@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Detail as DetailData, detailCached } from "../api";
+import AddToCalendar from "../components/AddToCalendar";
 import EpisodeList from "../components/EpisodeList";
 import StatusPicker from "../components/StatusPicker";
 
@@ -40,6 +41,7 @@ export default function Detail() {
         {/* La clé force le rechargement du statut quand cocher un épisode passe le titre en "Watching" */}
         <StatusPicker key={statusRefresh} item={item} />
         <p>{data.synopsis || "No synopsis available."}</p>
+        <AddToCalendar kind={data.kind} id={data.id} title={data.title} upcoming={data.upcoming} runtime={data.runtime} />
         <EpisodeList item={item} episodes={data.episodes} onChange={() => setStatusRefresh((n) => n + 1)} />
       </div>
     </div>

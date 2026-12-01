@@ -194,8 +194,24 @@ a.cal-row:hover, .cal-row:hover { background: var(--surface-2); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* --- abonnement calendrier --- */
-.subscribe { margin: 16px 0 8px; }
-.subscribe-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.subscribe-actions .btn { text-decoration: none; display: inline-flex; align-items: center; }
-.subscribe .invite-box { margin-bottom: 10px; }
+
+/* --- ajout au calendrier (Google / Apple) --- */
+.addcal { margin: 24px 0; }
+.addcal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.addcal h2 { margin: 0 0 12px; }
+.addcal-list { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 8px; }
+.addcal-row { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: var(--radius); padding: 10px 12px; flex-wrap: wrap; }
+.addcal-date { width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; background: var(--surface-2); border-radius: 10px; padding: 4px 0 5px; line-height: 1.1; }
+.addcal-date strong { font-family: var(--serif); font-size: 1.35rem; }
+.addcal-date span { font-size: .72rem; color: var(--rose); font-weight: 600; text-transform: capitalize; }
+.addcal-info { flex: 1; min-width: 140px; display: flex; flex-direction: column; }
+.addcal-buttons { display: flex; gap: 8px; }
+.addcal .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 8px 14px; font-size: .9rem; }
+.addcal .cal-google { background: #fff; color: #1f1f1f; border-color: #fff; }
+.addcal .cal-google:hover { background: #f1f3f4; border-color: #f1f3f4; }
+.addcal .cal-apple { background: #000; color: #fff; border-color: #3a3a3a; }
+.addcal .cal-apple:hover { background: #1a1a1a; border-color: #5a5a5a; }
+@media (max-width: 700px) {
+  .addcal-buttons { width: 100%; }
+  .addcal-buttons .btn { flex: 1; justify-content: center; }
+}

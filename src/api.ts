@@ -21,6 +21,7 @@ export interface Upcoming {
   name: string;
   date: string; // YYYY-MM-DD
   time?: string; // heure locale, si connue (animes)
+  start?: string; // instant de diffusion (ISO, UTC) si l'heure est connue ; sinon événement sur la journée
 }
 
 export interface Episode {
@@ -59,7 +60,16 @@ interface TvmazeShow {
   status: string;
   runtime: number | null;
   averageRuntime: number | null;
-  _embedded?: { episodes?: { season: number; number: number | null; name: string; airdate: string }[] };
+  _embedded?: {
+    episodes?: {
+      season: number;
+      number: number | null;
+      name: string;
+      airdate: string;
+      airtime?: string | null;
+      airstamp?: string | null;
+    }[];
+  };
 }
 
 const tvItem = (s: TvmazeShow): Item => ({
@@ -116,7 +126,16 @@ export async function tvDetail(id: string): Promise<Detail> {
     .filter((e) => e.airdate && e.airdate >= today && e.airdate <= limit)
     .sort((a, b) => a.airdate.localeCompare(b.airdate) || a.season - b.season || a.number - b.number)
     .slice(0, 3)
-    .map((e) => ({ season: e.season, number: e.number, name: e.name, date: e.airdate }));
+    .map((e) => {
+      const raw = (s._embedded?.episodes ?? []).find((r) => r.season === e.season && r.number === e.number);
+      return {
+        season: e.season,
+        number: e.number,
+        name: e.name,
+        date: e.airdate,
+        start: raw?.airtime && raw.airstamp ? raw.airstamp : undefined,
+      };
+    });
   return {
     ...tvItem(s),
     synopsis: stripHtml(s.summary),
@@ -221,6 +240,7 @@ export async function animeDetail(id: string): Promise<Detail> {
             number: m.nextAiringEpisode.episode,
             name: `Episode ${m.nextAiringEpisode.episode}`,
             date: new Date(m.nextAiringEpisode.airingAt * 1000).toLocaleDateString("en-CA"),
+            start: new Date(m.nextAiringEpisode.airingAt * 1000).toISOString(),
             time: new Date(m.nextAiringEpisode.airingAt * 1000).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
