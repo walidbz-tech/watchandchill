@@ -36,7 +36,7 @@ h2 small { color: var(--muted); font-family: var(--sans); font-weight: 400; font
 .topbar {
   display: flex; align-items: center; gap: 16px;
   padding: calc(14px + env(safe-area-inset-top)) 24px 14px; border-bottom: 1px solid var(--line);
-  background: rgba(18, 17, 28, .85); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 10;
+  background: var(--bg); position: sticky; top: 0; z-index: 10; /* pas de backdrop-filter ici : il piégerait la barre d'onglets fixe du mobile */
 }
 .logo { font-family: var(--serif); font-weight: 700; font-style: italic; font-size: 1.4rem; letter-spacing: -.02em; color: var(--text); }
 .logo::first-letter { color: var(--rose); }
