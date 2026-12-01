@@ -9,7 +9,7 @@ const utcStamp = (d: Date) =>
   `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
 
 // "2026-12-05" -> "20261205"
-const dayStamp = (date: string) => date.replaceAll("-", "");
+const dayStamp = (date: string) => date.replace(/-/g, "");
 
 function nextDay(date: string): string {
   const d = new Date(`${date}T00:00:00Z`);

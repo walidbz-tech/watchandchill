@@ -41,7 +41,7 @@ export default function Detail() {
         {/* La clé force le rechargement du statut quand cocher un épisode passe le titre en "Watching" */}
         <StatusPicker key={statusRefresh} item={item} />
         <p>{data.synopsis || "No synopsis available."}</p>
-        <AddToCalendar kind={data.kind} id={data.id} title={data.title} upcoming={data.upcoming} runtime={data.runtime} />
+        <AddToCalendar kind={data.kind} id={data.id} title={data.title} upcoming={data.upcoming} runtime={data.runtime ?? null} />
         <EpisodeList item={item} episodes={data.episodes} onChange={() => setStatusRefresh((n) => n + 1)} />
       </div>
     </div>
