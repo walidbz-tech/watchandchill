@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Kind, detailCached, todayLocal } from "../api";
+import CalendarSubscribe from "../components/CalendarSubscribe";
 import { useAuth } from "../lib/auth";
 import { episodeLabel } from "../lib/episodes";
 import { listLibrary } from "../lib/library";
@@ -81,6 +82,7 @@ export default function Calendar() {
     <>
       <h1>Upcoming episodes</h1>
       <p className="meta">From the shows and anime in "Watching" and "To watch".</p>
+      <CalendarSubscribe />
       {!done && <p className="loading" role="status">Loading…</p>}
       {done && days.length === 0 && (
         <p className="empty">No upcoming episodes found. Add titles to your list to see their release dates here.</p>

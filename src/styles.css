@@ -193,3 +193,9 @@ a.cal-row:hover, .cal-row:hover { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* --- abonnement calendrier --- */
+.subscribe { margin: 16px 0 8px; }
+.subscribe-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.subscribe-actions .btn { text-decoration: none; display: inline-flex; align-items: center; }
+.subscribe .invite-box { margin-bottom: 10px; }

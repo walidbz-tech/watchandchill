@@ -1,0 +1,3 @@
+-- Abonnement calendrier (Google / Apple). Migration appliquée via le connecteur Supabase (nom : calendar_feed).
+-- Table calendar_feeds (un jeton secret par utilisateur), fonctions get_calendar_token / rotate_calendar_token.
+-- Le fichier .ics est produit par la fonction Edge `calendar-feed` (voir supabase/functions/calendar-feed/index.ts).

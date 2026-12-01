@@ -47,3 +47,20 @@ test("upcoming episodes cannot be ticked", async ({ page }) => {
   await expect(boxes).toHaveCount(3);
   await expect(boxes.nth(2)).toBeDisabled();
 });
+
+test("calendar page offers Google and Apple subscription links", async ({ page }) => {
+  await mockPublicApis(page);
+  await loginAsFakeUser(page);
+  await page.goto("/calendar");
+  await page.getByText("Add to Google or Apple Calendar").click();
+
+  const apple = page.getByRole("link", { name: "Add to Apple Calendar" });
+  await expect(apple).toHaveAttribute("href", /^webcal:\/\/.*\/functions\/v1\/calendar-feed\?t=a{32}$/);
+  const google = page.getByRole("link", { name: "Add to Google Calendar" });
+  await expect(google).toHaveAttribute("href", /^https:\/\/calendar\.google\.com\/calendar\/r\?cid=webcal/);
+  await expect(page.getByLabel("Calendar link")).toHaveValue(/^https:\/\/.*calendar-feed\?t=a{32}$/);
+
+  await page.getByRole("button", { name: "Create a new link" }).click();
+  await page.getByRole("button", { name: "Confirm new link" }).click();
+  await expect(page.getByLabel("Calendar link")).toHaveValue(/t=b{32}$/);
+});

@@ -161,6 +161,13 @@ export async function loginAsFakeUser(page: Page, initialLibrary: LibraryRow[] =
     return json(route, FAKE_USER);
   });
 
+  // Lien d'abonnement calendrier (Google / Apple)
+  await page.route(/supabase\.co\/rest\/v1\/rpc\/(get|rotate)_calendar_token/, (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    const rotated = route.request().url().includes("rotate_");
+    return json(route, rotated ? "b".repeat(32) : "a".repeat(32));
+  });
+
   // Renvoie un objet si le client a demandé .single(), sinon un tableau
   const reply = (route: Route, rows: unknown[], status = 200) => {
     const wantsObject = (route.request().headers()["accept"] ?? "").includes("pgrst.object");
