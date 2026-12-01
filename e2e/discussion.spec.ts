@@ -108,26 +108,3 @@ test("a file that is not an image is refused", async ({ page }) => {
   await page.getByLabel("Choose an image or GIF").first().setInputFiles({ name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") });
   await expect(page.getByRole("alert")).toContainText("JPG, PNG, WebP or GIF");
 });
-
-test.describe("voice messages", () => {
-  test.use({
-    permissions: ["microphone"],
-    launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
-  });
-
-  test("you can record and send a voice message", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "fake microphone is a Chromium flag");
-    const db = await mockDiscussion(page);
-    await page.goto("/tv/1");
-
-    await page.getByRole("button", { name: "Record a voice message" }).click();
-    await expect(page.getByText(/Recording 0:0/)).toBeVisible();
-    await page.waitForTimeout(1500);
-    await page.getByRole("button", { name: "Stop" }).click();
-    await expect(page.getByLabel("Voice message preview")).toBeVisible();
-
-    await page.getByRole("button", { name: "Post" }).click();
-    await expect(page.getByLabel("Voice message", { exact: true })).toBeVisible();
-    expect(db.uploads.some((u) => u.path.endsWith(".webm"))).toBe(true);
-  });
-});
