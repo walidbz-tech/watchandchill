@@ -18,6 +18,10 @@ export const utcStamp = (d: Date) =>
 // "2026-12-05" -> "20261205"
 export const dayStamp = (date: string) => date.replace(/-/g, "");
 
+// Pas d'heure de diffusion : événement le soir, de 21h à 22h, sans fuseau (le calendrier utilise l'heure locale)
+export const eveningStart = (date: string) => `${dayStamp(date)}T210000`;
+export const eveningEnd = (date: string) => `${dayStamp(date)}T220000`;
+
 export function nextDay(date: string): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
@@ -47,7 +51,8 @@ export function buildIcs(events: EpisodeEvent[]): string {
     if (e.startUtc && e.endUtc) {
       lines.push(`DTSTART:${utcStamp(e.startUtc)}`, `DTEND:${utcStamp(e.endUtc)}`);
     } else {
-      lines.push(`DTSTART;VALUE=DATE:${dayStamp(e.date)}`, `DTEND;VALUE=DATE:${dayStamp(nextDay(e.date))}`);
+      // Heure de diffusion inconnue : soirée de 21h à 22h, heure locale de l'appareil (pas de "Z" = heure flottante)
+      lines.push(`DTSTART:${eveningStart(e.date)}`, `DTEND:${eveningEnd(e.date)}`);
     }
     lines.push(`SUMMARY:${esc(e.title)}`);
     if (e.description) lines.push(`DESCRIPTION:${esc(e.description)}`);

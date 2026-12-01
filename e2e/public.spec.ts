@@ -80,6 +80,11 @@ test("show page lets you add the next episode to Google or Apple Calendar", asyn
   expect(text).toContain("SUMMARY:Test Show S1E3");
   expect(text).toContain("DTSTART:");
   expect(text).toContain("END:VCALENDAR");
+  // Sans heure de diffusion : soirée 21h-22h (heure locale)
+  const payload = Buffer.from(JSON.stringify([{ t: "Show S1E4", d: "", u: "https://example.test", i: "u", day: "2026-12-05" }])).toString("base64url");
+  const evening = await onRequestGet({ request: new Request(`https://example.test/ics?e=${payload}`) }).text();
+  expect(evening).toContain("DTSTART:20261205T210000\r\n");
+  expect(evening).toContain("DTEND:20261205T220000\r\n");
   expect(onRequestGet({ request: new Request("https://example.test/ics?e=nope") }).status).toBe(400);
 });
 

@@ -1,6 +1,6 @@
 import type { Kind, Upcoming } from "../api";
 import { episodeLabel } from "./episodes";
-import { dayStamp, nextDay, utcStamp, type EpisodeEvent } from "./ics";
+import { eveningEnd, eveningStart, utcStamp, type EpisodeEvent } from "./ics";
 
 const SITE = typeof window === "undefined" ? "https://watchandchill.pages.dev" : window.location.origin;
 
@@ -25,7 +25,7 @@ export function googleUrl(e: EpisodeEvent): string {
   const dates =
     e.startUtc && e.endUtc
       ? `${utcStamp(e.startUtc)}/${utcStamp(e.endUtc)}`
-      : `${dayStamp(e.date)}/${dayStamp(nextDay(e.date))}`;
+      : `${eveningStart(e.date)}/${eveningEnd(e.date)}`;
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: e.title,
