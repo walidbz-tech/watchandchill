@@ -81,7 +81,7 @@ export default function StatusPicker({ item }: { item: Item }) {
           </button>
         </div>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
 }

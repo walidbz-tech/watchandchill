@@ -76,7 +76,7 @@ export default function EpisodeList({ item, episodes, onChange }: Props) {
           ) : null}
         </p>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       {[...seasons.entries()].map(([season, eps]) => {
         const aired = eps.filter((e) => e.aired);

@@ -44,9 +44,9 @@ export default function Invite() {
       .catch((e: Error) => setError(e.message));
   }, [loading, session, code]);
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p className="loading" role="status">Loading…</p>;
   if (!session) return <Navigate to="/login" replace />;
-  if (error) return <p className="error">{error}</p>;
+  if (error) return <p className="error" role="alert">{error}</p>;
 
   async function accept() {
     setError(null);
@@ -58,7 +58,7 @@ export default function Invite() {
     }
   }
 
-  if (state.step === "loading") return <p>Loading…</p>;
+  if (state.step === "loading") return <p className="loading" role="status">Loading…</p>;
   if (state.step === "invalid") {
     return (
       <div className="panel">

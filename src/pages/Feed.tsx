@@ -47,10 +47,10 @@ export default function Feed() {
     })();
   }, [session]);
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p className="loading" role="status">Loading…</p>;
   if (!session) return <Navigate to="/login" replace />;
-  if (error) return <p className="error">{error}</p>;
-  if (!items) return <p>Loading…</p>;
+  if (error) return <p className="error" role="alert">{error}</p>;
+  if (!items) return <p className="loading" role="status">Loading…</p>;
 
   // J'aime : affichage immédiat, annulé si la base refuse
   async function toggleLike(a: ActivityRow) {
@@ -78,7 +78,7 @@ export default function Feed() {
       <h1>Activity</h1>
       <p className="meta">What you and your friends have been watching.</p>
       {items.length === 0 && (
-        <p>Nothing here yet. Set a status or tick an episode, and add friends from the Friends page.</p>
+        <p className="empty">Nothing here yet. Set a status or tick an episode, and add friends from the Friends page.</p>
       )}
       <div className="activity-list">
         {items.map((a) => (

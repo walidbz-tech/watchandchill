@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./lib/auth";
 import Calendar from "./pages/Calendar";
 import Compare from "./pages/Compare";
@@ -36,11 +36,11 @@ export default function App() {
         <nav className="tabs" aria-label="Main">
           {session ? (
             <>
-              <Link to="/library">My list</Link>
-              <Link to="/calendar">Calendar</Link>
-              <Link to="/feed">Activity</Link>
-              <Link to="/friends">Friends</Link>
-              <Link to="/stats">Stats</Link>
+              <NavLink to="/library">My list</NavLink>
+              <NavLink to="/calendar">Calendar</NavLink>
+              <NavLink to="/feed">Activity</NavLink>
+              <NavLink to="/friends">Friends</NavLink>
+              <NavLink to="/stats">Stats</NavLink>
             </>
           ) : (
             <Link to="/login">Sign in</Link>

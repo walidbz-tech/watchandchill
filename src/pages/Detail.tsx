@@ -19,8 +19,8 @@ export default function Detail() {
       .catch((e: Error) => setError(e.message));
   }, [kind, id]);
 
-  if (error) return <p className="error">{error}</p>;
-  if (!data) return <p>Loading…</p>;
+  if (error) return <p className="error" role="alert">{error}</p>;
+  if (!data) return <p className="loading" role="status">Loading…</p>;
 
   const item = { kind: data.kind, id: data.id, title: data.title, year: data.year, poster: data.poster, runtime: data.runtime };
 

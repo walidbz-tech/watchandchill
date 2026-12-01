@@ -74,11 +74,11 @@ export default function Stats() {
     return { minutes, episodes, estimated, byKind, average, ratedCount: rated.length, top, perStatus };
   }, [entries, watched, runtimes]);
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p className="loading" role="status">Loading…</p>;
   if (!session) return <Navigate to="/login" replace />;
-  if (error) return <p className="error">{error}</p>;
-  if (!stats || !entries) return <p>Loading…</p>;
-  if (entries.length === 0) return <p>No stats yet. Add titles to your list and tick off some episodes.</p>;
+  if (error) return <p className="error" role="alert">{error}</p>;
+  if (!stats || !entries) return <p className="loading" role="status">Loading…</p>;
+  if (entries.length === 0) return <p className="empty">No stats yet. Add titles to your list and tick off some episodes.</p>;
 
   return (
     <>

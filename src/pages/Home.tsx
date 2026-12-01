@@ -33,8 +33,8 @@ export default function Home() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      {error && <p className="error">{error}</p>}
-      {loading && <p>Loading…</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {loading && <p className="loading" role="status">Loading…</p>}
 
       <h2>{searching ? "Shows" : "Shows airing today"}</h2>
       <div className="grid">{series.map((i) => <MediaCard key={`tv-${i.id}`} item={i} />)}</div>

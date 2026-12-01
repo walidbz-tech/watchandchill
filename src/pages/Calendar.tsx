@@ -70,9 +70,9 @@ export default function Calendar() {
     };
   }, [session]);
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p className="loading" role="status">Loading…</p>;
   if (!session) return <Navigate to="/login" replace />;
-  if (error) return <p className="error">{error}</p>;
+  if (error) return <p className="error" role="alert">{error}</p>;
 
   const sorted = [...rows].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));
   const days = [...new Set(sorted.map((r) => r.date))];
@@ -81,9 +81,9 @@ export default function Calendar() {
     <>
       <h1>Upcoming episodes</h1>
       <p className="meta">From the shows and anime in "Watching" and "To watch".</p>
-      {!done && <p>Loading…</p>}
+      {!done && <p className="loading" role="status">Loading…</p>}
       {done && days.length === 0 && (
-        <p>No upcoming episodes found. Add titles to your list to see their release dates here.</p>
+        <p className="empty">No upcoming episodes found. Add titles to your list to see their release dates here.</p>
       )}
       {days.map((day) => (
         <section key={day}>

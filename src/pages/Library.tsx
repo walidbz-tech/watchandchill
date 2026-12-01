@@ -42,11 +42,11 @@ export default function Library() {
     };
   }, [entries]);
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p className="loading" role="status">Loading…</p>;
   if (!session) return <Navigate to="/login" replace />;
-  if (error) return <p className="error">{error}</p>;
-  if (!entries) return <p>Loading…</p>;
-  if (entries.length === 0) return <p>Your list is empty. Search for a show or an anime and set a status.</p>;
+  if (error) return <p className="error" role="alert">{error}</p>;
+  if (!entries) return <p className="loading" role="status">Loading…</p>;
+  if (entries.length === 0) return <p className="empty">Your list is empty. Search for a show or an anime and set a status.</p>;
 
   return (
     <>

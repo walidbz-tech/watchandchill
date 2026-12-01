@@ -45,7 +45,7 @@ export default function Login() {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <button className="btn primary" disabled={busy}>
         {busy ? "Sending…" : "Send magic link"}
       </button>

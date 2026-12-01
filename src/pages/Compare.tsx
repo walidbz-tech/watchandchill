@@ -39,10 +39,10 @@ export default function Compare() {
       );
   }, [session, id]);
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p className="loading" role="status">Loading…</p>;
   if (!session) return <Navigate to="/login" replace />;
-  if (error) return <p className="error">{error}</p>;
-  if (!data) return <p>Loading…</p>;
+  if (error) return <p className="error" role="alert">{error}</p>;
+  if (!data) return <p className="loading" role="status">Loading…</p>;
 
   const name = data.friend?.username ?? "Friend";
   const mineByKey = new Map(data.myLibrary.map((e) => [`${e.kind}-${e.external_id}`, e]));
@@ -91,7 +91,7 @@ export default function Compare() {
 
       <h2>Shared titles</h2>
       {shared.length === 0 ? (
-        <p>You don't have any title in common yet.</p>
+        <p className="empty">You don't have any title in common yet.</p>
       ) : (
         <ul className="shared-list">
           {shared.map(({ mine, theirs }) => (
@@ -108,7 +108,7 @@ export default function Compare() {
 
       <h2>{name}'s list</h2>
       {data.theirLibrary.length === 0 ? (
-        <p>Nothing to show yet.</p>
+        <p className="empty">Nothing to show yet.</p>
       ) : (
         <div className="grid">
           {data.theirLibrary.map((e) => (

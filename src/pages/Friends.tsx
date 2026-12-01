@@ -36,9 +36,9 @@ export default function Friends() {
       .catch((e: Error) => setError(e.message));
   }, [session]);
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p className="loading" role="status">Loading…</p>;
   if (!session) return <Navigate to="/login" replace />;
-  if (!ready && !error) return <p>Loading…</p>;
+  if (!ready && !error) return <p className="loading" role="status">Loading…</p>;
 
   const run = (p: Promise<unknown>) => p.catch((e: Error) => setError(e.message));
   const inviteLink = code ? `${window.location.origin}/invite/${code}` : "";
@@ -68,7 +68,7 @@ export default function Friends() {
   return (
     <>
       <h1>Friends</h1>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       {!profile?.username ? (
         <form className="panel" onSubmit={saveUsername}>
@@ -111,7 +111,7 @@ export default function Friends() {
       <h2>
         Your friends <small>({friends.length})</small>
       </h2>
-      {friends.length === 0 && <p>No friends yet. Share your invite link to get started.</p>}
+      {friends.length === 0 && <p className="empty">No friends yet. Share your invite link to get started.</p>}
       <ul className="friend-list">
         {friends.map((f) => (
           <li key={f.id}>
