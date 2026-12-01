@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import {
@@ -22,6 +22,8 @@ export default function Friends() {
   const [nameInput, setNameInput] = useState("");
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const linkInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -55,13 +57,41 @@ export default function Friends() {
     }
   }
 
+  // Copie fiable sur mobile : API moderne, puis ancienne méthode sur le champ sélectionné, puis sélection manuelle
   async function copy() {
+    setError(null);
+    let ok = false;
     try {
       await navigator.clipboard.writeText(inviteLink);
+      ok = true;
+    } catch {
+      const input = linkInput.current;
+      if (input) {
+        input.focus();
+        input.select();
+        input.setSelectionRange(0, input.value.length);
+        try {
+          ok = document.execCommand("copy");
+        } catch {
+          ok = false;
+        }
+      }
+    }
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError("Could not copy automatically. Select the link and copy it by hand.");
+    } else {
+      linkInput.current?.select();
+      setCopyFailed(true);
+    }
+  }
+
+  // Feuille de partage du téléphone (Messages, WhatsApp...) quand elle existe
+  async function share() {
+    try {
+      await navigator.share({ title: "watchAndChill", text: "Join me on watchAndChill:", url: inviteLink });
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setCopyFailed(true);
     }
   }
 
@@ -98,14 +128,24 @@ export default function Friends() {
       </p>
       {code && (
         <div className="invite-box">
-          <input className="search" readOnly value={inviteLink} onFocus={(e) => e.target.select()} />
+          <input ref={linkInput} className="search" readOnly value={inviteLink} aria-label="Invite link" onFocus={(e) => e.target.select()} />
           <button className="btn primary" onClick={copy}>
             {copied ? "Copied!" : "Copy link"}
           </button>
-          <button className="btn" onClick={() => run(rotateInvite().then(setCode))}>
+          {typeof navigator !== "undefined" && "share" in navigator && (
+            <button className="btn" onClick={share}>
+              Share
+            </button>
+          )}
+          <button className="btn" onClick={() => run(rotateInvite().then((c) => { setCode(c); setCopyFailed(false); }))}>
             New link
           </button>
         </div>
+      )}
+      {copyFailed && (
+        <p className="error" role="alert">
+          Your browser blocked copying. The link is selected: press and hold it, then choose Copy.
+        </p>
       )}
 
       <h2>

@@ -82,6 +82,21 @@ test("friends page shows the invite link and the friend list", async ({ page }) 
   await expect(page.getByRole("link", { name: "alice" })).toBeVisible();
 });
 
+test("copy link works even when the clipboard API is refused", async ({ page }) => {
+  await loginAsFakeUser(page);
+  await mockSocial(page, { profiles: [me, alice], friendships: [friendship], inviteCode: "abc123" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) } });
+    let copied = false;
+    document.execCommand = (cmd: string) => (cmd === "copy" ? (copied = true) : false);
+    (window as unknown as { wasCopied: () => boolean }).wasCopied = () => copied;
+  });
+  await page.goto("/friends");
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByRole("button", { name: "Copied!" })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { wasCopied: () => boolean }).wasCopied())).toBe(true);
+});
+
 test("a user without a username is asked to choose one", async ({ page }) => {
   await loginAsFakeUser(page);
   await mockSocial(page, { profiles: [{ id: FAKE_USER_ID, username: null }], inviteCode: "abc123" });
