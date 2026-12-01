@@ -73,6 +73,15 @@ export async function mockPublicApis(page: Page) {
     json(route, { ...TV_SHOW, _embedded: { episodes: TV_EPISODES } }),
   );
 
+  // Classement des séries (table top_shows)
+  await page.route(/supabase\.co\/rest\/v1\/top_shows/, (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    return json(route, [
+      { id: 1, name: "Test Show", premiered: "2024-01-01", rating: 9.1, poster: "https://static.tvmaze.com/p.jpg" },
+      { id: 2, name: "Second Show", premiered: "2023-05-05", rating: 8.4, poster: null },
+    ]);
+  });
+
   await page.route(/graphql\.anilist\.co/, (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
     const { query } = route.request().postDataJSON() as { query: string };

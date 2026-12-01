@@ -216,3 +216,20 @@ a.cal-row:hover, .cal-row:hover { background: var(--surface-2); }
   .addcal-buttons { width: 100%; }
   .addcal-buttons .btn { flex: 1; justify-content: center; }
 }
+
+/* --- page Trending --- */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 12px; }
+.segmented { display: inline-flex; background: var(--surface); border-radius: 999px; padding: 4px; gap: 2px; }
+.segmented button { border: 0; background: none; color: var(--muted); font: inherit; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { background: var(--rose); color: var(--rose-ink); font-weight: 650; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: .9rem; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.chip:hover { color: var(--text); border-color: #46426a; }
+.chip[aria-pressed="true"] { background: var(--surface-2); color: var(--text); border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+@media (max-width: 700px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .chip { flex-shrink: 0; min-height: 36px; }
+  .segmented button { padding: 8px 12px; }
+  .tabs a { font-size: .7rem; }
+}

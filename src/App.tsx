@@ -11,6 +11,7 @@ import Invite, { PENDING_INVITE_KEY } from "./pages/Invite";
 import Library from "./pages/Library";
 import Login from "./pages/Login";
 import Stats from "./pages/Stats";
+import Trending from "./pages/Trending";
 
 export default function App() {
   const { session, signOut } = useAuth();
@@ -34,6 +35,7 @@ export default function App() {
       <header className="topbar">
         <Link to="/" className="logo">watchAndChill</Link>
         <nav className="tabs" aria-label="Main">
+          <NavLink to="/trending">Trending</NavLink>
           {session ? (
             <>
               <NavLink to="/library">My list</NavLink>
@@ -57,6 +59,7 @@ export default function App() {
           <Route path="/library" element={<Library />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/stats" element={<Stats />} />
+          <Route path="/trending" element={<Trending />} />
           <Route path="/feed" element={<Feed />} />
           <Route path="/friends" element={<Friends />} />
           <Route path="/friends/:id" element={<Compare />} />

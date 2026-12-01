@@ -58,3 +58,10 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 - Fiche d'un titre : bloc "Add to your calendar" avec, pour chaque prochain épisode (3 max, 60 jours), un bouton Google (ouvre Google Agenda avec l'événement pré-rempli) et un bouton Apple (télécharge un fichier .ics que l'app Calendrier ajoute), plus "Add all" (un .ics avec tous les épisodes).
 - Tout est généré dans le navigateur (aucune table, aucune fonction serveur). Fichiers : `src/lib/calendarLinks.ts`, `src/components/AddToCalendar.tsx`.
 - Google n'accepte qu'un événement par lien : épisode par épisode. Pas d'abonnement par lien : choix de l'utilisateur.
+
+## Ajout : page Trending (/trending, publique)
+- Classement des mieux notés : filtres Series / Anime, période (30 derniers jours, 12 derniers mois, tout le temps, selon la date de début) et genre (Horror, War, Crime...).
+- Anime : requête directe à AniList (tri par note, filtre de genre et de date, popularité minimale pour écarter les titres obscurs).
+- Séries : TVmaze n'a pas de classement, donc table `top_shows` (copie des séries notées de TVmaze : note, popularité, genres, affiche). Les genres Series incluent War ; ceux d'Anime non (AniList n'a pas ce genre).
+- Remplissage : fonction Edge `trending-sync` (protégée par une clé stockée dans `private.app_secrets`, vérifiée par `check_sync_key`), 12 pages TVmaze par appel. Mise à jour hebdomadaire par pg_cron (voir ci-dessous).
+- Seuils de popularité (poids TVmaze) : mois 0, an 40, tout le temps 70. Anime : 300 / 5000 / 20000.
