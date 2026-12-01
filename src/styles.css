@@ -198,7 +198,8 @@ a.cal-row:hover, .cal-row:hover { background: var(--surface-2); }
 /* --- ajout au calendrier (Google / Apple) --- */
 .addcal { margin: 24px 0; }
 .addcal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.addcal h2 { margin: 0 0 12px; }
+.addcal h2 { margin: 0; }
+.addcal-head { margin-bottom: 12px; }
 .addcal-list { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 8px; }
 .addcal-row { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: var(--radius); padding: 10px 12px; flex-wrap: wrap; }
 .addcal-date { width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; background: var(--surface-2); border-radius: 10px; padding: 4px 0 5px; line-height: 1.1; }
