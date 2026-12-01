@@ -1,6 +1,6 @@
 import type { Kind, Upcoming } from "../api";
 import { episodeLabel } from "../lib/episodes";
-import { googleUrl, openIcs, toEvent } from "../lib/calendarLinks";
+import { googleUrl, icsUrl, toEvent } from "../lib/calendarLinks";
 
 interface Props {
   kind: Kind;
@@ -48,16 +48,15 @@ export default function AddToCalendar({ kind, id, title, upcoming, runtime }: Pr
   }
 
   const events = upcoming.map((u) => toEvent(kind, id, title, u, runtime));
-  const file = `${title.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "episodes"}.ics`;
 
   return (
     <section className="addcal">
       <div className="addcal-head">
         <h2>Add to your calendar</h2>
         {events.length > 1 && (
-          <button className="btn cal-apple" onClick={() => openIcs(events, file)}>
+          <a className="btn cal-apple" href={icsUrl(events)}>
             <AppleIcon /> Add all {events.length} to Apple Calendar
-          </button>
+          </a>
         )}
       </div>
       <ul className="addcal-list">
@@ -83,13 +82,13 @@ export default function AddToCalendar({ kind, id, title, upcoming, runtime }: Pr
               >
                 <GoogleIcon /> Google
               </a>
-              <button
+              <a
                 className="btn cal-apple"
-                onClick={() => openIcs([events[i]], file)}
+                href={icsUrl([events[i]])}
                 aria-label={`Add ${episodeLabel(kind, u)} to Apple Calendar`}
               >
                 <AppleIcon /> Apple
-              </button>
+              </a>
             </div>
           </li>
         ))}

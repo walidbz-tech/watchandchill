@@ -65,17 +65,22 @@ test("show page lets you add the next episode to Google or Apple Calendar", asyn
   expect(params.get("text")).toBe("Test Show S1E3");
   expect(params.get("dates")).toMatch(/^\d{8}T\d{6}Z\/\d{8}T\d{6}Z$/);
 
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: "Add S1E3 to Apple Calendar" }).click(),
-  ]);
-  expect(download.suggestedFilename()).toBe("test-show.ics");
-  const path = await download.path();
-  const text = (await import("node:fs")).readFileSync(path!, "utf8");
+  // Apple : un vrai lien https vers /ics (pas un téléchargement de fichier local)
+  const apple = page.getByRole("link", { name: "Add S1E3 to Apple Calendar" });
+  const appleHref = (await apple.getAttribute("href")) ?? "";
+  expect(appleHref).toMatch(/^\/ics\?e=[\w-]+$/);
+
+  const { onRequestGet } = await import("../functions/ics");
+  const res = onRequestGet({ request: new Request(new URL(appleHref, "https://example.test")) });
+  expect(res.status).toBe(200);
+  expect(res.headers.get("content-type")).toContain("text/calendar");
+  expect(res.headers.get("content-disposition")).toContain("inline");
+  const text = await res.text();
   expect(text).toContain("BEGIN:VCALENDAR");
   expect(text).toContain("SUMMARY:Test Show S1E3");
   expect(text).toContain("DTSTART:");
   expect(text).toContain("END:VCALENDAR");
+  expect(onRequestGet({ request: new Request("https://example.test/ics?e=nope") }).status).toBe(400);
 });
 
 test("anime page offers the same calendar buttons", async ({ page }) => {
