@@ -170,6 +170,12 @@ export async function loginAsFakeUser(page: Page, initialLibrary: LibraryRow[] =
     return json(route, FAKE_USER);
   });
 
+  // Commentaires : vides par défaut (les tests de discussion les remplacent avec mockDiscussion)
+  await page.route(/supabase\.co\/(rest\/v1\/media_comment|storage\/v1\/)/, (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    return json(route, []);
+  });
+
   // Renvoie un objet si le client a demandé .single(), sinon un tableau
   const reply = (route: Route, rows: unknown[], status = 200) => {
     const wantsObject = (route.request().headers()["accept"] ?? "").includes("pgrst.object");
