@@ -21,6 +21,9 @@ test("you can record and send a voice message", async ({ page, browserName }) =>
   await expect(page.getByLabel("Voice message preview")).toBeVisible();
 
   await page.getByRole("button", { name: "Post" }).click();
-  await expect(page.getByLabel("Voice message", { exact: true })).toBeVisible();
+  // Le faux fichier du test (1 octet) n'est pas lisible : Chromium masque alors le lecteur, on vérifie sa présence et son lien
+  const player = page.getByLabel("Voice message", { exact: true });
+  await expect(player).toBeAttached();
+  await expect(player).toHaveAttribute("src", /comment-media\/.+\.webm/);
   expect(db.uploads.some((u) => u.path.endsWith(".webm"))).toBe(true);
 });
