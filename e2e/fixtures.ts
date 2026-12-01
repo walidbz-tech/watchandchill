@@ -61,6 +61,9 @@ function json(route: Route, body: unknown, status = 200) {
 
 /** Simule TVmaze et AniList + les images. À appeler au début de chaque test. */
 export async function mockPublicApis(page: Page) {
+  await page.route(/supabase\.co\/functions\/v1\/trending-refresh/, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify({ status: "fresh" }) }),
+  );
   await page.route(/static\.tvmaze\.com|s4\.anilist\.co/, (route) =>
     route.fulfill({ status: 200, contentType: "image/png", headers: CORS, body: PIXEL }),
   );

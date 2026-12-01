@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./lib/auth";
+import { refreshTrendingIfStale } from "./lib/trendingRefresh";
 import Calendar from "./pages/Calendar";
 import Compare from "./pages/Compare";
 import Detail from "./pages/Detail";
@@ -17,6 +18,11 @@ export default function App() {
   const { session, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Page Trending : si la dernière mise à jour date de plus de 7 jours, on la relance en arrière-plan
+  useEffect(() => {
+    void refreshTrendingIfStale();
+  }, []);
 
   // Un ami a ouvert un lien d'invitation avant de se connecter : une fois connecté, on l'y ramène
   useEffect(() => {
