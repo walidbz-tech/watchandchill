@@ -233,3 +233,55 @@ a.cal-row:hover, .cal-row:hover { background: var(--surface-2); }
   .segmented button { padding: 8px 12px; }
   .tabs a { font-size: .7rem; }
 }
+
+/* --- commentaires : titre et épisodes --- */
+.discussion { margin: 28px 0; }
+.thread { display: flex; flex-direction: column; gap: 14px; }
+.comment-list { display: flex; flex-direction: column; gap: 18px; }
+.composer { display: flex; flex-direction: column; gap: 8px; }
+.composer textarea { resize: vertical; min-height: 64px; font-family: inherit; }
+.composer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.btn.tool { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: .88rem; }
+.attach { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface); border-radius: var(--radius); padding: 8px; }
+.attach img { max-height: 120px; max-width: 100%; border-radius: 8px; }
+.attach audio { max-width: 100%; }
+.recording { display: flex; align-items: center; gap: 10px; color: var(--danger); font-variant-numeric: tabular-nums; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff4d4d; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.comment { display: flex; flex-direction: column; gap: 4px; }
+.comment-head { display: flex; gap: 8px; align-items: baseline; font-size: .9rem; }
+.bubble { position: relative; background: var(--surface); border-radius: 4px 16px 16px 16px; padding: 10px 14px; max-width: 100%; align-self: flex-start; }
+.comment.mine > .bubble { background: var(--surface-2); }
+.bubble.has-reactions { margin-bottom: 12px; }
+.comment-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-image { display: block; max-width: min(100%, 360px); max-height: 320px; border-radius: 10px; margin-top: 6px; }
+.comment-audio { display: block; width: min(100%, 320px); margin-top: 6px; }
+.removed { color: var(--muted); font-style: italic; margin: 0; }
+.reaction-chips { position: absolute; right: 10px; bottom: -13px; display: flex; gap: 4px; }
+.chip-react { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 999px; padding: 1px 8px; font: inherit; font-size: .8rem; cursor: pointer; line-height: 1.5; min-height: 0; }
+.chip-react[aria-pressed="true"] { border-color: var(--rose); background: rgba(255, 107, 148, .15); }
+.comment-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: .85rem; padding-left: 4px; }
+.comment-actions .link { font-size: .85rem; }
+.link.danger { color: var(--danger); }
+.react-wrap { position: relative; }
+.picker { position: absolute; bottom: 130%; left: 0; z-index: 5; display: flex; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, .5); }
+.picker button { border: 0; background: none; font-size: 1.35rem; padding: 2px 5px; border-radius: 50%; cursor: pointer; min-height: 0; transition: transform .12s; }
+.picker button:hover { transform: scale(1.3); }
+.picker button.on { background: rgba(255, 107, 148, .25); }
+.replies { margin-left: 14px; padding-left: 14px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
+.episode-row { display: flex; align-items: center; gap: 10px; }
+.episode-row label { flex: 1; min-width: 0; }
+.btn.episode-comments { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; font-size: .8rem; color: var(--muted); }
+.episode-thread { margin: 10px 0 6px 28px; }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+@media (max-width: 700px) {
+  .episode-thread { margin-left: 0; }
+  .replies { margin-left: 6px; padding-left: 10px; }
+  .btn.tool { min-height: 40px; }
+  .chip-react, .picker button { min-height: 0 !important; }
+}
+@media (max-width: 700px) {
+  .comment-actions .link { min-height: 36px; padding: 0 4px; }
+  .composer-actions .link { min-height: 40px; }
+}

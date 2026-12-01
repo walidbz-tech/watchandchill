@@ -2,14 +2,17 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Detail as DetailData, detailCached } from "../api";
 import AddToCalendar from "../components/AddToCalendar";
+import CommentThread from "../components/CommentThread";
 import EpisodeList from "../components/EpisodeList";
 import StatusPicker from "../components/StatusPicker";
+import { useDiscussion } from "../lib/useDiscussion";
 
 export default function Detail() {
   const { kind, id } = useParams();
   const [data, setData] = useState<DetailData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [statusRefresh, setStatusRefresh] = useState(0);
+  const discussion = useDiscussion(kind === "anime" ? "anime" : "tv", Number(id));
 
   useEffect(() => {
     if (!id || (kind !== "tv" && kind !== "anime")) return;
@@ -42,7 +45,12 @@ export default function Detail() {
         <StatusPicker key={statusRefresh} item={item} />
         <p>{data.synopsis || "No synopsis available."}</p>
         <AddToCalendar kind={data.kind} id={data.id} title={data.title} upcoming={data.upcoming} runtime={data.runtime ?? null} />
-        <EpisodeList item={item} episodes={data.episodes} onChange={() => setStatusRefresh((n) => n + 1)} />
+        <section className="discussion">
+          <h2>Discussion</h2>
+          <p className="meta">Comments from you and your friends about this {data.kind === "tv" ? "series" : "anime"}.</p>
+          <CommentThread discussion={discussion} scope={{ season: null, episode: null }} placeholder={`What do you think of ${data.title}?`} />
+        </section>
+        <EpisodeList item={item} episodes={data.episodes} onChange={() => setStatusRefresh((n) => n + 1)} discussion={discussion} />
       </div>
     </div>
   );

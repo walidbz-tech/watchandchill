@@ -65,3 +65,10 @@ Alternative à TV Time : suivre séries et animes, avec amis et activité. Usage
 - Séries : TVmaze n'a pas de classement, donc table `top_shows` (copie des séries notées de TVmaze : note, popularité, genres, affiche). Les genres Series incluent War ; ceux d'Anime non (AniList n'a pas ce genre).
 - Remplissage : fonction Edge `trending-sync` (protégée par une clé stockée dans `private.app_secrets`, vérifiée par `check_sync_key`), 12 pages TVmaze par appel. Mise à jour hebdomadaire par pg_cron (voir ci-dessous).
 - Seuils de popularité (poids TVmaze) : mois 0, an 40, tout le temps 70. Anime : 300 / 5000 / 20000.
+
+## Ajout : commentaires sur les titres et les épisodes
+- Fiche d'un titre : section "Discussion" (titre entier) et un fil par épisode (bouton bulle avec compteur). Chaque commentaire peut mélanger texte (2000 caractères), image ou GIF (envoyé depuis l'appareil, 10 Mo max) et message vocal (micro, 2 minutes max).
+- Actions : ajouter, modifier (le texte), supprimer (si des réponses existent, le commentaire devient "removed" et le fil reste), répondre (un niveau), réagir comme sur Messenger (une réaction par personne : 👍 ❤️ 😂 😮 😢 😡 ; en choisir une autre remplace, la même retire).
+- Visibilité : l'auteur et ses amis (même règle que le reste de l'app).
+- Base : tables `media_comments` et `media_comment_reactions`, triggers (nom de l'auteur, validité des réponses, seul le texte est modifiable), stockage privé `comment-media` (un dossier par auteur, lecture par l'auteur et ses amis, liens temporaires d'1 h). Fichiers côté code : `src/lib/mediaComments.ts`, `useRecorder.ts`, `useDiscussion.ts`, composants `CommentThread`, `CommentItem`, `CommentComposer`.
+- Pas de recherche de GIF intégrée : il faudrait une clé API Giphy ou Tenor.

@@ -401,3 +401,143 @@ export async function mockSocial(page: Page, data: SocialData) {
 
   return { profiles, reactions, comments, calls };
 }
+
+/* ------------------------------------------------------------------ */
+/* Commentaires sur les titres et épisodes (texte, image, audio)      */
+/* ------------------------------------------------------------------ */
+
+export interface CommentFixture {
+  id: number;
+  user_id: string;
+  kind: "tv" | "anime";
+  external_id: number;
+  season: number | null;
+  episode: number | null;
+  parent_id: number | null;
+  author_name: string;
+  body: string | null;
+  image_path: string | null;
+  audio_path: string | null;
+  audio_seconds: number | null;
+  deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  media_comment_reactions: { user_id: string; emoji: string }[];
+}
+
+export const commentRow = (over: Partial<CommentFixture>): CommentFixture => ({
+  id: 1,
+  user_id: FRIEND_ID,
+  kind: "tv",
+  external_id: 1,
+  season: null,
+  episode: null,
+  parent_id: null,
+  author_name: "alice",
+  body: "Loved it",
+  image_path: null,
+  audio_path: null,
+  audio_seconds: null,
+  deleted: false,
+  created_at: new Date(Date.now() - 3_600_000).toISOString(),
+  updated_at: new Date(Date.now() - 3_600_000).toISOString(),
+  media_comment_reactions: [],
+  ...over,
+});
+
+/** Simule les commentaires, leurs réactions et le stockage des fichiers (images, audio). */
+export async function mockDiscussion(page: Page, initial: CommentFixture[] = []) {
+  const comments: CommentFixture[] = [...initial];
+  const uploads: { path: string; type: string }[] = [];
+  let nextId = 1000;
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/media_comments/, (route, req) => {
+    const method = req.method();
+    if (method === "POST") {
+      const b = req.postDataJSON() as Partial<CommentFixture>;
+      const now = new Date().toISOString();
+      comments.push(
+        commentRow({
+          id: nextId++,
+          user_id: FAKE_USER_ID,
+          author_name: "tester",
+          kind: b.kind,
+          external_id: b.external_id,
+          season: b.season ?? null,
+          episode: b.episode ?? null,
+          parent_id: b.parent_id ?? null,
+          body: b.body ?? null,
+          image_path: b.image_path ?? null,
+          audio_path: b.audio_path ?? null,
+          audio_seconds: b.audio_seconds ?? null,
+          created_at: now,
+          updated_at: now,
+        }),
+      );
+      return route.fulfill({ status: 201, headers: CORS });
+    }
+    if (method === "PATCH") {
+      const id = Number(eqParam(req, "id"));
+      const row = comments.find((c) => c.id === id);
+      const b = req.postDataJSON() as Partial<CommentFixture>;
+      if (row) {
+        if (b.deleted) Object.assign(row, { deleted: true, body: null, image_path: null, audio_path: null });
+        else if ("body" in b) row.body = b.body ?? null;
+        row.updated_at = new Date(Date.now() + 5000).toISOString();
+      }
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    if (method === "DELETE") {
+      const id = Number(eqParam(req, "id"));
+      const index = comments.findIndex((c) => c.id === id);
+      if (index >= 0) comments.splice(index, 1);
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    return json(route, comments);
+  });
+
+  await mockRoute(page, /supabase\.co\/rest\/v1\/media_comment_reactions/, (route, req) => {
+    const method = req.method();
+    if (method === "POST") {
+      const b = req.postDataJSON() as { comment_id: number; emoji: string };
+      const row = comments.find((c) => c.id === b.comment_id);
+      if (row) {
+        row.media_comment_reactions = row.media_comment_reactions.filter((r) => r.user_id !== FAKE_USER_ID);
+        row.media_comment_reactions.push({ user_id: FAKE_USER_ID, emoji: b.emoji });
+      }
+      return route.fulfill({ status: 201, headers: CORS });
+    }
+    if (method === "DELETE") {
+      const id = Number(eqParam(req, "comment_id"));
+      const row = comments.find((c) => c.id === id);
+      if (row) row.media_comment_reactions = row.media_comment_reactions.filter((r) => r.user_id !== FAKE_USER_ID);
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    return json(route, []);
+  });
+
+  // Stockage : envoi, liens temporaires, lecture des fichiers, suppression
+  await mockRoute(page, /supabase\.co\/storage\/v1\//, (route, req) => {
+    const url = new URL(req.url());
+    const method = req.method();
+    if (method === "POST" && url.pathname.includes("/object/sign/")) {
+      const { paths } = req.postDataJSON() as { paths: string[] };
+      return json(
+        route,
+        paths.map((path) => ({ error: null, path, signedURL: `/object/sign/comment-media/${path}?token=t` })),
+      );
+    }
+    if (method === "POST" && url.pathname.includes("/object/comment-media/")) {
+      uploads.push({ path: decodeURIComponent(url.pathname.split("/object/comment-media/")[1]), type: req.headers()["content-type"] ?? "" });
+      return json(route, { Key: "ok" });
+    }
+    if (method === "DELETE") return json(route, []);
+    // lecture d'un fichier : une image 1x1 suffit (le test vérifie seulement la présence)
+    if (url.pathname.endsWith(".png") || url.pathname.endsWith(".jpg") || url.pathname.endsWith(".gif")) {
+      return route.fulfill({ status: 200, contentType: "image/png", headers: CORS, body: PIXEL });
+    }
+    return route.fulfill({ status: 200, contentType: "audio/webm", headers: CORS, body: Buffer.from("x") });
+  });
+
+  return { comments, uploads };
+}

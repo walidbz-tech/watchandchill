@@ -2,14 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import type { Episode, Item } from "../api";
 import { useAuth } from "../lib/auth";
 import { epKey, episodeLabel, listWatched, nextUp, setEpisodes } from "../lib/episodes";
+import type { Discussion } from "../lib/useDiscussion";
+import CommentThread, { countInScope } from "./CommentThread";
 
 interface Props {
   item: Item;
   episodes: Episode[];
   onChange?: () => void;
+  discussion?: Discussion; // commentaires par épisode (absent : pas de bouton)
 }
 
-export default function EpisodeList({ item, episodes, onChange }: Props) {
+export default function EpisodeList({ item, episodes, onChange, discussion }: Props) {
+  const [openThreads, setOpenThreads] = useState<Set<string>>(new Set());
   const { session } = useAuth();
   const [watched, setWatched] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
@@ -98,16 +102,48 @@ export default function EpisodeList({ item, episodes, onChange }: Props) {
             <ul className="episodes">
               {eps.map((e) => (
                 <li key={epKey(e.season, e.number)}>
-                  <label className={e.aired ? "" : "upcoming"}>
-                    <input
-                      type="checkbox"
-                      disabled={!session || !e.aired}
-                      checked={isWatched(e)}
-                      onChange={() => apply([e], !isWatched(e))}
-                    />{" "}
-                    {e.number}. {e.name}{" "}
-                    <span className="meta">{e.aired ? e.airdate : e.airdate ? `airs ${e.airdate}` : "TBA"}</span>
-                  </label>
+                  <div className="episode-row">
+                    <label className={e.aired ? "" : "upcoming"}>
+                      <input
+                        type="checkbox"
+                        disabled={!session || !e.aired}
+                        checked={isWatched(e)}
+                        onChange={() => apply([e], !isWatched(e))}
+                      />{" "}
+                      {e.number}. {e.name}{" "}
+                      <span className="meta">{e.aired ? e.airdate : e.airdate ? `airs ${e.airdate}` : "TBA"}</span>
+                    </label>
+                    {discussion && session && (
+                      <button
+                        className="btn episode-comments"
+                        aria-expanded={openThreads.has(epKey(e.season, e.number))}
+                        aria-label={`Comments on ${episodeLabel(item.kind, e)}`}
+                        onClick={() =>
+                          setOpenThreads((prev) => {
+                            const next = new Set(prev);
+                            const k = epKey(e.season, e.number);
+                            if (next.has(k)) next.delete(k);
+                            else next.add(k);
+                            return next;
+                          })
+                        }
+                      >
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                          <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12Z" />
+                        </svg>
+                        {countInScope(discussion.comments, { season: e.season, episode: e.number }) || ""}
+                      </button>
+                    )}
+                  </div>
+                  {discussion && session && openThreads.has(epKey(e.season, e.number)) && (
+                    <div className="episode-thread">
+                      <CommentThread
+                        discussion={discussion}
+                        scope={{ season: e.season, episode: e.number }}
+                        placeholder={`Comment on ${episodeLabel(item.kind, e)}…`}
+                      />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
